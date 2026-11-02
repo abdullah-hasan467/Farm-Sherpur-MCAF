@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-02T17:57:00.299Z",
+  "rev": "2026-11-02T18:00:03.008Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -1053,12 +1053,7 @@
         "Pregnant",
         "Delivered",
         "Open",
-        "Miscarriage",
-        "Antibiotic",
-        "Antiparasitic",
-        "Vitamin/Mineral",
-        "Painkiller",
-        "Other"
+        "Miscarriage"
       ]
     },
     {
@@ -1081,15 +1076,7 @@
         "testimonial",
         "plan",
         "project",
-        "gallery",
-        "All",
-        "G-001",
-        "G-002",
-        "G-003",
-        "G-004",
-        "G-005",
-        "G-006",
-        "Others"
+        "gallery"
       ]
     },
     {
@@ -1116,12 +1103,7 @@
         "Veterinary",
         "Equipment",
         "Utilities",
-        "Other",
-        "Land/Farm",
-        "Buy Goat",
-        "Paid",
-        "Partial",
-        "Due"
+        "Other"
       ]
     },
     {
@@ -1133,13 +1115,7 @@
         "Straw",
         "Silage",
         "Mineral Mixture",
-        "Other",
-        "Milking Cattle",
-        "Dry Cattle",
-        "Calves",
-        "Goats",
-        "Bulls",
-        "All Animals"
+        "Other"
       ]
     },
     {
@@ -1176,13 +1152,7 @@
         "Recovered",
         "Under Observation",
         "Deceased",
-        "Died",
-        "FMD Vaccine",
-        "PPR Vaccine",
-        "Anthrax Vaccine",
-        "Black Quarter Vaccine",
-        "Deworming",
-        "Other"
+        "Died"
       ]
     },
     {
@@ -1197,13 +1167,7 @@
         "Land Investment",
         "Infrastructure Investment",
         "Other",
-        "Monthly Membership Fee (750)",
-        "MCAF- 18072601",
-        "MCAF- 18072602",
-        "MCAF- 18072603",
-        "MCAF- 20072604",
-        "MCAF- 20072605",
-        "MCAF- 20072606"
+        "Monthly Membership Fee (750)"
       ]
     },
     {
@@ -1277,13 +1241,7 @@
         "Pen-A",
         "Pen-B",
         "Pen-C",
-        "Pen-D",
-        "Not Bred",
-        "Bred",
-        "Pregnant",
-        "Delivered",
-        "Open",
-        "Miscarriage"
+        "Pen-D"
       ]
     },
     {
@@ -1292,11 +1250,7 @@
         "Live Animal",
         "Milk",
         "Manure",
-        "Other",
-        "Cash",
-        "Bank Transfer",
-        "Mobile Banking",
-        "Cheque"
+        "Other"
       ]
     },
     {
@@ -1330,20 +1284,7 @@
         "Liter",
         "Bag",
         "Ton",
-        "Piece",
-        "Feed",
-        "Medicine",
-        "Labor",
-        "Electricity",
-        "Water",
-        "Transport",
-        "Maintenance",
-        "Veterinary",
-        "Equipment",
-        "Land/Farm",
-        "Utilities",
-        "Other",
-        "Buy Goat"
+        "Piece"
       ]
     },
     {
@@ -1354,13 +1295,7 @@
         "Anthrax Vaccine",
         "Black Quarter Vaccine",
         "Deworming",
-        "Other",
-        "Green Fodder",
-        "Dry Fodder",
-        "Concentrate",
-        "Straw",
-        "Silage",
-        "Mineral Mixture"
+        "Other"
       ]
     }
   ],
