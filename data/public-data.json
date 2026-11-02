@@ -423,7 +423,9 @@
       "sort": 2
     }
   ],
-  "counts": {},
+  "counts": {
+    "Goat": 1
+  },
   "breeds": [],
   "animals": [],
   "milkMonth": 0,
