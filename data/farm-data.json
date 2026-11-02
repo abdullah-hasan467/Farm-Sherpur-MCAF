@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-02T17:52:12.816Z",
+  "rev": "2026-11-02T17:56:07.610Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -1042,11 +1042,7 @@
         "Sahiwal",
         "Boer",
         "Crossbred",
-        "Other",
-        "Shed-01",
-        "Shed-02",
-        "Shed-03",
-        "Shed-04"
+        "Other"
       ]
     },
     {
@@ -1071,15 +1067,7 @@
         "Cow",
         "Buffalo",
         "Deer",
-        "Others",
-        "Local",
-        "Holstein Friesian",
-        "Jersey",
-        "Sahiwal",
-        "Boer",
-        "Black Bengal",
-        "Crossbred",
-        "Other"
+        "Others"
       ]
     },
     {
@@ -1158,18 +1146,15 @@
       "k": "gender",
       "v": [
         "Male",
-        "Female",
-        "Pen-A",
-        "Pen-B",
-        "Pen-C",
-        "Pen-D"
+        "Female"
       ]
     },
     {
       "k": "goatType",
       "v": [
-        "Male",
-        "Female"
+        "Goat",
+        "Sheep",
+        "Others"
       ]
     },
     {
@@ -1179,12 +1164,7 @@
         "Dry Cattle",
         "Calves",
         "Goats",
-        "Bulls",
-        "All Animals",
-        "Live Animal",
-        "Milk",
-        "Manure",
-        "Other"
+        "Bulls"
       ]
     },
     {
