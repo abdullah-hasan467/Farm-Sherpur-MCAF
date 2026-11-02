@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-02T18:00:03.008Z",
+  "rev": "2026-11-02T18:00:46.125Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -279,6 +279,18 @@
     "expenses": [],
     "suppliers": [],
     "investments": [
+      {
+        "id": "MCAF- 20072605",
+        "date": "2026-11-03",
+        "who": "Hasan",
+        "type": "Monthly Membership Fee (750)",
+        "amount": 750,
+        "method": "Cash",
+        "purpose": "",
+        "ref": "",
+        "notes": "",
+        "rid": "MCAF- 20072605"
+      },
       {
         "id": "MCAF-00001",
         "date": "2026-07-10",
