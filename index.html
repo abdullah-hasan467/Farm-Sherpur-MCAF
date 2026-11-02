@@ -1,0 +1,72 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+
+    <!-- Website Title -->
+    <title>Mahbuba Cattle & Agro Farm</title>
+
+    <!-- Website Description -->
+    <meta
+      name="description"
+      content="Mahbuba Cattle & Agro Farm. Quality cattle, goats, sheep, chickens, fresh milk, meat, and agricultural products."
+    />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/img/Black and White Beef Farm Logo.png" />
+    <link rel="shortcut icon" href="/img/Black and White Beef Farm Logo.png" />
+    <link rel="apple-touch-icon" href="/img/Black and White Beef Farm Logo.png" />
+
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#245c35" />
+
+    <!-- Netlify Orders Form -->
+    <form
+      name="orders"
+      data-netlify="true"
+      netlify-honeypot="website"
+      hidden
+    >
+      <input type="hidden" name="form-name" value="orders" />
+      <input name="name" />
+      <input name="phone" />
+      <input name="product" />
+      <input name="qty" />
+      <input name="unit" />
+      <input name="amount" />
+      <input name="delivery" />
+      <input name="address" />
+      <input name="notes" />
+      <input name="website" />
+    </form>
+
+    <!-- Netlify Contact Form -->
+    <form name="contact" data-netlify="true" hidden>
+      <input type="hidden" name="form-name" value="contact" />
+      <input name="name" />
+      <input name="email" />
+      <input name="phone" />
+      <input name="subject" />
+      <textarea name="message"></textarea>
+    </form>
+
+    <!-- Netlify Newsletter Form -->
+    <form name="newsletter" data-netlify="true" hidden>
+      <input type="hidden" name="form-name" value="newsletter" />
+      <input name="email" />
+    </form>
+  </head>
+
+  <body>
+    <div id="root"></div>
+
+    <!-- React Application -->
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

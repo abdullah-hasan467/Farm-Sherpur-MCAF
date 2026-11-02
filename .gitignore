@@ -1,0 +1,7 @@
+node_modules
+dist
+deploy
+mahbuba-farm-netlify.zip
+*.tmp
+.env
+.netlify

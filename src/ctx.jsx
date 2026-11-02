@@ -1,0 +1,18 @@
+import {createContext,useContext,useEffect,useMemo,useState} from 'react';
+import {useLiveQuery} from 'dexie-react-hooks';
+import {db,DEF} from './db';import {MODS,DEFAULTS} from '../shared/modules';import {derive,buildCtx} from './calc';import {isLocal} from './env';
+const C=createContext();export const AppCtx=C;export const useApp=()=>useContext(C);
+export function useSettings(){const s=useLiveQuery(()=>db.meta.get('settings'),[]);return useMemo(()=>({...DEF,...(s?.v||{}),pub:{...DEF.pub,...(s?.v?.pub||{})}}),[s])}
+export const setPref=(k,v)=>{localStorage.setItem(k,v);window.dispatchEvent(new Event('prefs'))};
+export const toggleTheme=()=>setPref('theme',document.documentElement.classList.contains('dark')?'light':'dark');
+export function Theme(){const S0=useSettings(),[rt,setRt]=useState(null),[,n]=useState(0),S={...S0,...(rt||{})};useEffect(()=>{if(!isLocal)fetch('./public-data.json').then(r=>r.json()).then(d=>setRt(d.theme)).catch(()=>{})},[]);useEffect(()=>{const f=()=>n(x=>x+1);window.addEventListener('prefs',f);return()=>window.removeEventListener('prefs',f)},[]);
+ useEffect(()=>{const r=document.documentElement,t=localStorage.theme;r.style.setProperty('--p',S.primary);r.style.setProperty('--a',S.accent);const tc=S.textColor,sc=S.sideText;if(tc){r.style.setProperty('--t',tc);r.style.setProperty('--m',`color-mix(in srgb, ${tc} 70%, var(--bg))`)}else{r.style.removeProperty('--t');r.style.removeProperty('--m')}
+  if(sc){r.style.setProperty('--st',sc);r.style.setProperty('--sg',sc)}else{r.style.removeProperty('--st');r.style.removeProperty('--sg')}
+  r.style.setProperty('--f',`'${S.font}'`);r.style.setProperty('--fh',`'${S.headFont}'`);
+  r.classList.toggle('dark',t?t==='dark':!!S.dark);r.style.fontSize=16*(S.fontScale/100)+'px';document.title=S.title});return null}
+export function AppProvider({children}){
+ const S=useSettings();
+ const T=useLiveQuery(async()=>{const o={};for(const m of MODS)o[m.k]=await db[m.k].toArray();return o},[]);
+ const L=useLiveQuery(()=>db.lists.toArray(),[]);
+ const v=useMemo(()=>{if(!T||!L)return null;const lists={...DEFAULTS};L.forEach(x=>lists[x.k]=x.v);const ctx=buildCtx(T);return{T,S,lists,ctx,D:derive(T,ctx),remote:false,api:{put:(k,r)=>db[k].put(r),del:(k,r)=>db[k].delete(r.rid),setList:(k,v)=>db.lists.put({k,v})}}},[T,S,L]);
+ return v?<C.Provider value={v}>{children}</C.Provider>:<div style={{padding:32}}>Loading…</div>}

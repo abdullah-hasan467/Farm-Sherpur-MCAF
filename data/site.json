@@ -1,0 +1,4 @@
+{
+  "siteUrl": "https://YOUR-SITE.netlify.app",
+  "note": "Put your Netlify address here so the approval popup and live database sync work."
+}
