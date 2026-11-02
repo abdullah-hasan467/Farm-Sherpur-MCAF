@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-02T17:56:29.466Z",
+  "rev": "2026-11-02T17:57:00.299Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -1305,14 +1305,7 @@
         "Shed-01",
         "Shed-02",
         "Shed-03",
-        "Shed-04",
-        "Healthy",
-        "Under Treatment",
-        "Critical",
-        "Recovered",
-        "Deceased",
-        "Under Observation",
-        "Died"
+        "Shed-04"
       ]
     },
     {
