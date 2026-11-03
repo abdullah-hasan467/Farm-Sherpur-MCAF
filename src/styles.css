@@ -49,3 +49,15 @@ img.logo{width:84px;height:84px;border-radius:50%}.brand img{height:30px;width:3
 .rbar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--bd);margin:4px 0 2px}.rbar i{display:block;height:100%}
 .rlist{display:flex;flex-direction:column;gap:12px;margin-top:6px}.rlist .rh{display:flex;justify-content:space-between;font-size:13px}.rlist .rh b{color:var(--t)}.rlist small{display:flex;justify-content:space-between}
 .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+
+/* ===== Admin: real MCAF logo, one-line names ===== */
+img.logo{width:104px;height:104px;border-radius:50%;object-fit:contain;background:#fff;padding:3px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.lbrand h1{white-space:nowrap;font-size:clamp(16px,5.2vw,24px)}
+.brand{flex-direction:column;text-align:center;gap:8px;padding:8px 6px 14px}
+.brand img{height:64px;width:64px;object-fit:contain;background:#fff;padding:2px;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.brand span{display:block;white-space:nowrap;font-size:.66rem;letter-spacing:.01em;line-height:1.2;max-width:100%}
+.login .btn.big{white-space:nowrap}
+.login form.form{display:flex;flex-direction:column;gap:10px}
+.login form.form h3{margin:0}
+.login form.form .btn.big{width:100%;margin-top:6px}
+.login form.form small{line-height:1.45}

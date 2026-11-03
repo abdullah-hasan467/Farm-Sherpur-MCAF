@@ -2,7 +2,7 @@ import {useState,useEffect} from 'react';import {Routes,Route,NavLink,Link,Navig
 import {LayoutDashboard,Bell,Wallet,Settings as Gear,Database,ChevronDown,LogOut,Globe,Image,Send,Download} from 'lucide-react';
 import {ensureSeed,login,resetPw,session,logout} from './auth';import {AppProvider,useApp,toggleTheme} from './ctx';import {isLocal} from './env';
 import {GROUPS,mod} from '../shared/modules';import Crud from './Crud';import {Dashboard,Reminders,Finance,useReminders} from './Pages';import {Settings,Data} from './Settings';
-import Inbox,{fetchInbox} from './Inbox';import {RemoteProvider,Review,RemoteData} from './remote';import {unlock} from './vault';import {SitePage} from './SiteEditor';import {exportXlsx} from './io';import logoImg from './assets/logo.svg';
+import Inbox,{fetchInbox} from './Inbox';import {RemoteProvider,Review,RemoteData} from './remote';import {unlock} from './vault';import {SitePage} from './SiteEditor';import {exportXlsx} from './io';import logoImg from '../img/Black and White Beef Farm Logo.png';
 function Login({done}){
  const [mode,setMode]=useState('login'),[u,setU]=useState(''),[p,setP]=useState(''),[c,setC]=useState(''),[err,setErr]=useState(''),[ok,setOk]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{isLocal&&ensureSeed()},[]);
@@ -11,7 +11,7 @@ function Login({done}){
     fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u,p})}).then(x=>x.ok?x.json():null).then(j=>j&&(sessionStorage.studio=j.token)).catch(()=>{});done()}catch{setErr('Invalid username or password')}}
    else{await ensureSeed();if(mode==='reset'){if(p.length<8)setErr('New password must be at least 8 characters');else if(await resetPw(u,c,p)){setMode('login');setP('');setOk('Password reset — please sign in')}else setErr('Wrong username or recovery code')}
     else (await login(u,p))?done():setErr('Invalid username or password')}}finally{setBusy(false)}};
- return <div className="login"><div className="lbrand"><img className="logo" src={logoImg} alt=""/><h1>Mahbuba Cattle & Agro Farm</h1><p>{isLocal?'Farm Management System':'Team portal — view the database and propose changes'}</p></div>
+ return <div className="login"><div className="lbrand"><img className="logo" src={logoImg} alt="Mahbuba Cattle & Agro Farm"/><h1>Mahbuba Cattle & Agro Farm</h1><p>{isLocal?'Farm Management System':'Team portal — view the database and propose changes'}</p></div>
   <form className="card form" onSubmit={go}><h3>{mode==='reset'?'Reset password':'Administrator sign in'}</h3>{ok&&<small className="okmsg">{ok}</small>}
   <label>Username<input value={u} onChange={e=>setU(e.target.value)} autoFocus autoComplete="username"/></label>{mode==='reset'&&<label>Recovery code<input value={c} onChange={e=>setC(e.target.value)}/></label>}
   <label>{mode==='reset'?'New password':'Password'}<input type="password" value={p} onChange={e=>setP(e.target.value)} autoComplete="current-password"/></label>{err&&<small className="err">{err}</small>}{!isLocal&&<small className="okmsg">Secure team login — your credentials unlock the encrypted database in this browser.</small>}
