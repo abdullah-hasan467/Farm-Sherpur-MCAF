@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-03T11:25:18.673Z",
+  "rev": "2026-11-03T11:30:27.664Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -621,12 +621,24 @@
         "rid": "X2DEK234441"
       },
       {
+        "date": "2026-07-06",
+        "id": "X2DEK2344412",
+        "cat": "Feed",
+        "desc": "Cultivating Grass",
+        "payee": "Bipul",
+        "amount": 400,
+        "method": "Cash",
+        "tag": "N/A",
+        "notes": "By Saru",
+        "rid": "X2DEK2344412"
+      },
+      {
         "date": "2026-07-18",
         "id": "X2DEK234442",
         "cat": "Transport",
         "desc": "Transportaion",
         "payee": "By It Self",
-        "amount": 1140,
+        "amount": 740,
         "method": "Cash",
         "tag": "All",
         "notes": "N/A",
