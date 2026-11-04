@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-04T11:39:59.657Z",
+  "rev": "2026-11-04T11:53:21.659Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -1505,7 +1505,7 @@
     "location": "Shonnashir Chor",
     "contact": "01799625673",
     "email": "mahbubacattle.agrofarm@gmail.com",
-    "established": "10th July, 2026",
+    "established": "10th January, 2026",
     "announcements": [
       {
         "id": "A-WELCOME",
@@ -1520,7 +1520,7 @@
     "fontScale": 100,
     "title": "Mahbuba Cattle & Agro Farm",
     "desc": "Cattle, goat and dairy farm.",
-    "about": "",
+    "about": "Mahbuba Cattle & Agro Farm (MCAF) is an agricultural and livestock enterprise founded on a vision of delivering safe, fresh, and high-quality food to consumers. Established through the shared initiative of a family passionate about agriculture, innovation, and sustainable development, MCAF aims to bridge the gap between traditional farming and modern agricultural practices. Our farm focuses on livestock rearing, cattle and goat farming, poultry, and other agricultural activities. We are committed to maintaining quality, prioritizing animal welfare, and promoting responsible farming practices. From fresh milk and quality meat to healthy livestock and agricultural products, we strive to ensure reliability at every stage of production. With a vision for long-term growth, MCAF seeks to contribute to food security while supporting sustainable agriculture in Bangladesh. Our mission is simple: to bring nature's freshness, farm-raised quality, and trust directly to every household.",
     "products": "Live cattle\nGoats\nFresh milk",
     "currency": "৳",
     "primary": "#1f6b43",
