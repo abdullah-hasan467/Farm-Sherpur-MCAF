@@ -1,12 +1,12 @@
 import {useEffect,useMemo,useState} from 'react';import {Link} from 'react-router-dom';
-import {AppCtx,useApp} from './ctx';import {DEF} from './db';import {MODS,DEFAULTS} from '../shared/modules';import {derive,buildCtx} from './calc';import {exportXlsx} from './io';import {openData} from './vault';
+import {AppCtx,useApp} from './ctx';import {DEF} from './db';import {MODS,DEFAULTS} from '../shared/modules';import {derive,buildCtx,mergeLists} from './calc';import {exportXlsx} from './io';import {openData} from './vault';
 // Hosted (Netlify) mode: loads the published farm database from the server (login required) and keeps edits as DRAFTS.
 export function RemoteProvider({K,onAuthFail,children}){
  const [snap,setSnap]=useState(null),[err,setErr]=useState(''),[drafts,setDrafts]=useState({});
  useEffect(()=>{openData(K).then(setSnap).catch(()=>onAuthFail())},[]);
  const v=useMemo(()=>{if(!snap)return null;const T={};
   for(const m of MODS){let rows=[...(snap.tables?.[m.k]||[])];for(const c of Object.values(drafts))if(c.mod===m.k){rows=rows.filter(r=>r.rid!==c.id);if(c.op==='upsert')rows.push({...c.after,rid:c.id})}T[m.k]=rows}
-  const S0={...DEF,...(snap.settings||{})},sd=drafts['settings:site'],S={...S0,pub:{...DEF.pub,...(S0.pub||{})},...(sd?sd.after:{})},lists={...DEFAULTS};(snap.lists||[]).forEach(x=>lists[x.k]=x.v);
+  const S0={...DEF,...(snap.settings||{})},sd=drafts['settings:site'],S={...S0,pub:{...DEF.pub,...(S0.pub||{})},...(sd?sd.after:{})},lists=mergeLists(snap.lists);
   const base=(k,id)=>(snap.tables?.[k]||[]).find(r=>r.rid===id)||null,ctx=buildCtx(T),add=(key,c)=>setDrafts(d=>({...d,[key]:c}));
   const api={put:async(k,r)=>add(k+':'+r.rid,{mod:k,op:'upsert',id:r.rid,before:base(k,r.rid),after:r}),del:async(k,r)=>add(k+':'+r.rid,{mod:k,op:'delete',id:r.rid,before:base(k,r.rid)}),
    setSite:patch=>add('settings:site',{mod:'settings',op:'upsert',id:'site',before:{announcements:S0.announcements||[],images:S0.images||{}},after:{announcements:S.announcements||[],images:S.images||{},...patch}})};

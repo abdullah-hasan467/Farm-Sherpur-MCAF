@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-03T11:33:32.669Z",
+  "rev": "2026-11-04T04:05:24.558Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -498,7 +498,8 @@
         "share": 33.33,
         "notes": "Chairman",
         "identity": "Founder ",
-        "rid": "H-001"
+        "rid": "H-001",
+        "alias": "Hossain"
       },
       {
         "id": "H-002",
@@ -509,7 +510,8 @@
         "share": 33.33,
         "notes": "Managing Director",
         "identity": "Co-Founder",
-        "rid": "H-002"
+        "rid": "H-002",
+        "alias": "Hasan"
       },
       {
         "id": "S-003",
@@ -520,14 +522,15 @@
         "share": 33.33,
         "notes": "Executive Director",
         "identity": "Co-Founder",
-        "rid": "S-003"
+        "rid": "S-003",
+        "alias": "Sarwar"
       }
     ],
     "daily": [
       {
         "date": "2026-07-18",
         "id": "X2DEK234434",
-        "cat": "Buy Goat",
+        "cat": "Livestock Purchase",
         "desc": "Buy From Sonnasirchar",
         "payee": "Local Market",
         "amount": 4000,
@@ -539,7 +542,7 @@
       {
         "date": "2026-07-18",
         "id": "X2DEK234435",
-        "cat": "Buy Goat",
+        "cat": "Livestock Purchase",
         "desc": "Buy From Sonnasirchar",
         "payee": "Local Market",
         "amount": 4700,
@@ -551,7 +554,7 @@
       {
         "date": "2026-07-18",
         "id": "X2DEK234436",
-        "cat": "Buy Goat",
+        "cat": "Livestock Purchase",
         "desc": "Buy From Sonnasirchar",
         "payee": "Local Market",
         "amount": 4400,
@@ -563,7 +566,7 @@
       {
         "date": "2026-07-20",
         "id": "X2DEK234437",
-        "cat": "Buy Goat",
+        "cat": "Livestock Purchase",
         "desc": "Buy From Jamalpur",
         "payee": "Local Market",
         "amount": 5000,
@@ -575,7 +578,7 @@
       {
         "date": "2026-07-20",
         "id": "X2DEK234438",
-        "cat": "Buy Goat",
+        "cat": "Livestock Purchase",
         "desc": "Buy From Jamalpur",
         "payee": "Local Market",
         "amount": 4500,
@@ -587,7 +590,7 @@
       {
         "date": "2026-07-20",
         "id": "X2DEK234439",
-        "cat": "Buy Goat",
+        "cat": "Livestock Purchase",
         "desc": "Buy From Jamalpur",
         "payee": "Local Market",
         "amount": 5300,
@@ -695,37 +698,37 @@
       {
         "date": "2026-08-08",
         "id": "X2DEK234447",
-        "cat": "",
-        "desc": "",
-        "payee": "Hisab Mile na",
+        "cat": "Other",
+        "desc": "Accounts difference (Hisab mile na)",
+        "payee": "",
         "amount": 100,
-        "method": "",
+        "method": "Other",
         "tag": "All",
-        "notes": "N/A",
+        "notes": "Original payee text: \"Hisab Mile na\" (accounts did not match)",
         "rid": "X2DEK234447"
       },
       {
         "date": "2026-08-09",
         "id": "X2DEK234448",
-        "cat": "",
-        "desc": "",
+        "cat": "Other",
+        "desc": "Unspecified expense",
         "payee": "",
         "amount": 320,
-        "method": "by Hossain",
+        "method": "Other",
         "tag": "",
-        "notes": "N/A",
+        "notes": "Paid by Hossain (original method text: \"by Hossain\")",
         "rid": "X2DEK234448"
       },
       {
         "date": "2026-08-10",
         "id": "X2DEK234449",
-        "cat": "",
-        "desc": "",
+        "cat": "Other",
+        "desc": "Unspecified expense",
         "payee": "",
         "amount": 1000,
-        "method": "By hasan",
+        "method": "Other",
         "tag": "",
-        "notes": "N/A",
+        "notes": "Paid by Hasan (original method text: \"By hasan\")",
         "rid": "X2DEK234449"
       },
       {
@@ -1280,6 +1283,8 @@
       "v": [
         "Feed",
         "Medicine",
+        "Livestock Purchase",
+        "Vaccination",
         "Labor",
         "Electricity",
         "Water",
@@ -1449,18 +1454,7 @@
     },
     {
       "k": "supplier",
-      "v": [
-        "Initial Investment",
-        "Additional Investment",
-        "Partner Contribution",
-        "Owner Contribution",
-        "Equipment Investment",
-        "Livestock Investment",
-        "Land Investment",
-        "Infrastructure Investment",
-        "Other",
-        "Monthly Membership Fee (750)"
-      ]
+      "v": []
     },
     {
       "k": "unit",

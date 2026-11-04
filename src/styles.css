@@ -61,3 +61,5 @@ img.logo{width:104px;height:104px;border-radius:50%;object-fit:contain;backgroun
 .login form.form h3{margin:0}
 .login form.form .btn.big{width:100%;margin-top:6px}
 .login form.form small{line-height:1.45}
+
+.note.b{border-color:#4a7c8c}.note.g{border-color:#2f9e6e}.note b{margin-right:12px;white-space:nowrap}.note span{text-align:right}

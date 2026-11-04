@@ -13,10 +13,12 @@ export async function parseWorkbook(buf){
   const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null}),inp=m.f.filter(f=>f.t!=='c'&&f.t!=='i'&&f.t!=='b');
   let hi=rows.slice(0,8).findIndex(r=>inp.filter(f=>r.some(c=>norm(c)===norm(f.l)||(f.h&&norm(c)===norm(f.h)))).length>=Math.min(3,inp.length));
   if(hi<0){rep.push({m:m.label,n:0,dup:0,skip:0,note:'headers not recognised'});continue}
-  const idx=inp.map(f=>[f,rows[hi].findIndex(c=>norm(c)===norm(f.l)||(f.h&&norm(c)===norm(f.h)))]).filter(x=>x[1]>=0);
+  const idx=inp.map(f=>[f,rows[hi].findIndex(c=>norm(c)===norm(f.l)||(f.h&&norm(c)===norm(f.h)))]).filter(x=>x[1]>=0),si=(m.k==='purchases'||m.k==='expenses')?rows[hi].findIndex(c=>norm(c)==='paymentstatus'):-1;
   const have=new Set((await db[m.k].toArray()).map(r=>r.rid)),seen=new Set(),out=[];let dup=0,skip=0;
   for(const row of rows.slice(hi+1)){const r={};let n=0;for(const[f,i]of idx){const v=conv(f,row[i]);r[f.k]=v;if(v!=='')n++}
    if(n<2){if(n)skip++;continue}
+   // Payment Status is now calculated from payments; an old sheet row marked Paid is kept as fully paid at entry
+   if(si>=0&&String(row[si]??'').trim().toLowerCase()==='paid'&&r.paid===undefined)r.paid=(parseFloat(r.qty)||0)*(parseFloat(r.ucost)||0);
    r.rid=m.id&&r[m.id]?String(r[m.id]):hs(r);if(have.has(r.rid)||seen.has(r.rid)){dup++;continue}seen.add(r.rid);out.push(r)}
   tables[m.k]=out;rep.push({m:m.label,n:out.length,dup,skip,note:''})}
  const lists={};const ls=wb.Sheets['Settings & Lists'];

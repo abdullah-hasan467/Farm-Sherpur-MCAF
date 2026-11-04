@@ -1,5 +1,6 @@
 // Bangla (বাংলা) names for every input label. Key = English label used in shared/modules.js.
 export const BN={
+'Paid at Entry':'এন্ট্রির সময় পরিশোধ','Expense Type':'খরচের ধরন','Source':'উৎস','Pays Bill (Purchase/Expense ID)':'বিল পরিশোধ (ক্রয়/খরচ আইডি)','Recorded As':'রেকর্ডের ধরন','Linked Record':'সংযুক্ত রেকর্ড','Linked Member':'সংযুক্ত সদস্য','Investor Name (used in Farm Investment)':'বিনিয়োগকারীর নাম (বিনিয়োগে ব্যবহৃত)','Purchase Cost (Daily Money Usage)':'ক্রয়মূল্য (দৈনিক খরচ থেকে)','Category (Expense Type)':'ক্যাটেগরি (খরচের ধরন)',
 'Animal ID':'প্রাণীর আইডি','Tag Number':'ট্যাগ নম্বর','Animal Type':'প্রাণীর ধরন','Breed':'জাত','Gender':'লিঙ্গ','DOB':'জন্ম তারিখ','Date of Birth':'জন্ম তারিখ',
 'Age (Years)':'বয়স (বছর)','Age (Months)':'বয়স (মাস)','Weight (Kg)':'ওজন (কেজি)','Color':'রঙ','Purchase Date':'ক্রয়ের তারিখ','Purchase Cost':'ক্রয়মূল্য','Current Value':'বর্তমান মূল্য',
 'Dam ID':'মায়ের আইডি','Sire ID':'বাবার আইডি','Shed':'শেড','Pen':'খোয়াড়','Health Status':'স্বাস্থ্যের অবস্থা','Breeding Status':'প্রজননের অবস্থা','Vaccination Status':'টিকার অবস্থা','Production Status':'উৎপাদনের অবস্থা',

@@ -39,6 +39,14 @@ Forms (orders/contact/newsletter) on the live site arrive in Netlify → Forms.
     npm run build   → dist/ (Netlify runs this automatically)      npm run preview
 
 ## Latest changes
+- **Finance section — fully coordinated and traceable** (details in `FINANCE-SYNC-CHANGES.md`)
+  - **Daily Money Usage = cash book.** Every row that is not a bill payment appears in **Expenses** automatically (Source column, id `EXD-<TX id>`) with its category and expense type (Operating / Capital). Edit or delete it in Daily Money Usage — nothing is typed twice and nothing is counted twice.
+  - **Purchases / Expenses = bills.** *Paid at Entry* + every Daily row that picks **Pays Bill** gives Total Paid, Due and Payment Status automatically. Overpaying a bill is blocked.
+  - **Suppliers** combine Purchases, Expenses and Daily Money Usage payees; **Payables**, Notifications and the Dashboard follow the same numbers.
+  - **Farm Investment ↔ Farm Members** are linked by *Investor Name*; each member's Total Investment and Share % are calculated.
+  - **Livestock Purchase** rows with an animal tag show as that animal's purchase cost (Cattle / Goat Management + Financial Reports → Animal Cost).
+  - **Financial Reports** gained Expenses (by category / type / source), Animal Cost, Investors and **Checks** (audit that shows anything untraceable); Cash Flow shows money by payment method.
+  - Data fixes: category *Buy Goat* → *Livestock Purchase*, three uncategorised Daily rows completed, Supplier list cleaned, member *Investor Names* added.
 - **Dashboard** — Livestock Distribution is grouped by animal type (Cattle, Goat, Sheep…). Hover a slice/bar to see cows, buffalo, deer…, male/female counts and the Male : Female ratio. New "Male : Female Ratio" card.
 - **Cattle Management / Goat Management** — now carry the full animal profile (Animal ID, Tag, Type, Breed, Gender, DOB, Weight, Color, Purchase date/cost, Current value, Dam/Sire, Shed, Pen, Health, Breeding, Notes, Supervision, Photos, Public…) plus their own breeding fields.
 - **Animal Management** — view-only. Data comes from Cattle + Goat Management (no Add / Edit; Delete removes the source record).

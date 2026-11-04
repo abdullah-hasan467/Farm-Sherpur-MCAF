@@ -1,6 +1,6 @@
 import {createContext,useContext,useEffect,useMemo,useState} from 'react';
 import {useLiveQuery} from 'dexie-react-hooks';
-import {db,DEF} from './db';import {MODS,DEFAULTS} from '../shared/modules';import {derive,buildCtx} from './calc';import {isLocal} from './env';
+import {db,DEF} from './db';import {MODS,DEFAULTS} from '../shared/modules';import {derive,buildCtx,mergeLists} from './calc';import {isLocal} from './env';
 const C=createContext();export const AppCtx=C;export const useApp=()=>useContext(C);
 export function useSettings(){const s=useLiveQuery(()=>db.meta.get('settings'),[]);return useMemo(()=>({...DEF,...(s?.v||{}),pub:{...DEF.pub,...(s?.v?.pub||{})}}),[s])}
 export const setPref=(k,v)=>{localStorage.setItem(k,v);window.dispatchEvent(new Event('prefs'))};
@@ -14,5 +14,5 @@ export function AppProvider({children}){
  const S=useSettings();
  const T=useLiveQuery(async()=>{const o={};for(const m of MODS)o[m.k]=await db[m.k].toArray();return o},[]);
  const L=useLiveQuery(()=>db.lists.toArray(),[]);
- const v=useMemo(()=>{if(!T||!L)return null;const lists={...DEFAULTS};L.forEach(x=>lists[x.k]=x.v);const ctx=buildCtx(T);return{T,S,lists,ctx,D:derive(T,ctx),remote:false,api:{put:(k,r)=>db[k].put(r),del:(k,r)=>db[k].delete(r.rid),setList:(k,v)=>db.lists.put({k,v})}}},[T,S,L]);
+ const v=useMemo(()=>{if(!T||!L)return null;const lists=mergeLists(L);const ctx=buildCtx(T);return{T,S,lists,ctx,D:derive(T,ctx),remote:false,api:{put:(k,r)=>db[k].put(r),del:(k,r)=>db[k].delete(r.rid),setList:(k,v)=>db.lists.put({k,v})}}},[T,S,L]);
  return v?<C.Provider value={v}>{children}</C.Provider>:<div style={{padding:32}}>Loading…</div>}
