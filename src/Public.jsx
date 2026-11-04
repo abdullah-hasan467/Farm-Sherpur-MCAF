@@ -255,7 +255,7 @@ function Layout(){
 
    <div><h4>Our services</h4>{by(d,'service').slice(0,5).map(s=><Link key={s.id} to={'/service/'+s.id}>{s.title}</Link>)}</div><div><h4>Contact</h4>{d.farm.location&&<p><MapPin size={14}/> {d.farm.location}</p>}{ct?.phone&&<p><Phone size={14}/> {ct.phone}</p>}{ct?.email&&<p><Mail size={14}/> {ct.email}</p>}{d.farm.hours&&<p>Hours: {d.farm.hours}</p>}</div></div>
 
-   <div className="fbot">© {new Date().getFullYear()} {d.farm.name} · Privacy Policy · Terms & Conditions<> · <Link to="/admin">{isLocal?'Admin':'Admin login'}</Link></></div></footer>
+   <div className="fbot">© {new Date().getFullYear()} {d.farm.name} <> · <Link to="/admin">{isLocal?'Admin':'Admin login'}</Link></></div></footer>
 
   {top&&<button className="totop" onClick={()=>scrollTo({top:0,behavior:'smooth'})} aria-label="Back to top"><ArrowUp size={18}/></button>}</div>}
 
