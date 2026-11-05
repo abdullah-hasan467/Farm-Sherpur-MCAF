@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-05T17:56:16.663Z",
+  "rev": "2026-11-05T18:01:56.666Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -1499,11 +1499,11 @@
     "established": "10th January, 2026",
     "announcements": [
       {
-        "id": "A-WELCOME",
-        "text": "Welcome to Mahbuba Cattle & Agro Farm — book fresh meat, milk or livestock today!",
-        "type": "info",
+        "id": "A-MW3UOF5CKZ2",
+        "text": "Mahbuba Cattle & Agro Farm (MCAF) is excited to announce that production will begin very soon! Stay connected for updates and exciting news.",
+        "type": "success",
         "active": true,
-        "until": ""
+        "until": "2027-02-01"
       }
     ],
     "font": "Poppins",
