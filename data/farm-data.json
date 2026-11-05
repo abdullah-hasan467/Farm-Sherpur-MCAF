@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-05T17:53:52.672Z",
+  "rev": "2026-11-05T17:55:36.671Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -47,7 +47,7 @@
         "type": "Goat",
         "breed": "Black Bengal",
         "gender": "Female",
-        "dob": "2026-02-10",
+        "dob": "2026-01-07",
         "weight": "",
         "color": "Pure Black",
         "pdate": "2026-07-17",
@@ -121,7 +121,7 @@
         "type": "Goat",
         "breed": "Black Bengal",
         "gender": "Female",
-        "dob": "2026-02-28",
+        "dob": "2026-01-31",
         "weight": "",
         "color": "Pure Black",
         "pdate": "2026-07-17",
