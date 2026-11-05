@@ -1523,12 +1523,15 @@ function Layout() {
         </div>
            
         <div className="fbot">
-          © {new Date().getFullYear()} {d.farm.name}{" "}
-          <>
+          © {new Date().getFullYear()}
+          {/* {d.farm.name} */}
+          {" MCAF"} — All rights reserved.
+          <br /> {" Designed & Developed by Hasan "}
+        </div>
+        {/* <>
             {" "}
             · <Link to="/admin">{isLocal ? "Admin" : "Admin login"}</Link>
-          </>
-        </div>
+          </> */}
       </footer>
        {" "}
       {top && (
@@ -1600,8 +1603,7 @@ export default function Public() {
     <PC.Provider value={{ d, cart }}>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<Home />} />
-           {" "}
+          <Route index element={<Home />} /> {" "}
           <Route
             path="about"
             element={
@@ -1673,8 +1675,7 @@ export default function Public() {
             path="product/:id"
             element={<Detail kind="product" base="product" />}
           />
-          <Route path="cart" element={<Cart />} />
-           {" "}
+          <Route path="cart" element={<Cart />} /> {" "}
           <Route
             path="projects"
             element={
