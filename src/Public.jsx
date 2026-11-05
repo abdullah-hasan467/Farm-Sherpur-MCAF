@@ -235,7 +235,7 @@ function Layout(){
 
  useEffect(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&(e.target.classList.add('in'),io.unobserve(e.target))),{threshold:.1});const t=setTimeout(()=>document.querySelectorAll('.rv:not(.in)').forEach(n=>io.observe(n)),60);return()=>{clearTimeout(t);io.disconnect()}});
 
- const dark=document.documentElement.classList.contains('dark'),NAV=[['Home','/'],['About','/about',[['About us','/about'],['Our team','/team']]],['Services','/services'],['Livestock','/livestock'],['Gallery','/gallery'],['Shop','/shop',[['Shop','/shop'],['Cart','/cart']]],['Projects','/projects'],['Blog','/blog']];
+const dark=document.documentElement.classList.contains('dark'),NAV=[['Home','/'],['About','/about',[['About us','/about'],['Our team','/team']]],['Services','/services'],['Livestock','/livestock'],['Gallery','/gallery'],['Shop','/shop',[['Shop','/shop'],['Cart','/cart']]],['Projects','/projects'],['Blog','/blog']];
 
  return <div className="site"><Bar items={d.announcements||[]}/>
 
