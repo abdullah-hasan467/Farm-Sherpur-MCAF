@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-05T17:49:30.676Z",
+  "rev": "2026-11-05T17:53:52.672Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -14,7 +14,7 @@
         "weight": "",
         "color": "Pure Black",
         "pdate": "2026-07-17",
-        "cost": 4750,
+        "cost": 4000,
         "value": "",
         "dam": "",
         "sire": "",
@@ -51,7 +51,7 @@
         "weight": "",
         "color": "Pure Black",
         "pdate": "2026-07-17",
-        "cost": 4200,
+        "cost": 4700,
         "value": "",
         "dam": "",
         "sire": "",
@@ -88,7 +88,7 @@
         "weight": "",
         "color": "Pure Black",
         "pdate": "2026-07-18",
-        "cost": 4750,
+        "cost": 4400,
         "value": "",
         "dam": "",
         "sire": "",
@@ -125,7 +125,7 @@
         "weight": "",
         "color": "Pure Black",
         "pdate": "2026-07-17",
-        "cost": 4300,
+        "cost": 5000,
         "value": "",
         "dam": "",
         "sire": "",
@@ -162,7 +162,7 @@
         "weight": "",
         "color": "Pure Black",
         "pdate": "2026-07-17",
-        "cost": 3800,
+        "cost": 4500,
         "value": "",
         "dam": "",
         "sire": "",
@@ -199,7 +199,7 @@
         "weight": "",
         "color": "Black & White",
         "pdate": "2026-07-18",
-        "cost": 5100,
+        "cost": 5300,
         "value": "",
         "dam": "",
         "sire": "",
@@ -497,6 +497,19 @@
       }
     ],
     "daily": [
+      {
+        "date": "2026-11-02",
+        "id": "MCAF-G-F-10002026070001526",
+        "cat": "Livestock Purchase",
+        "desc": "New Goat, G-007",
+        "payee": "Local Market",
+        "amount": 4500,
+        "method": "Cash",
+        "bill": "",
+        "tag": "G-007",
+        "notes": "",
+        "rid": "MCAF-G-F-10002026070001526"
+      },
       {
         "date": "2026-07-18",
         "id": "X2DEK234434",
