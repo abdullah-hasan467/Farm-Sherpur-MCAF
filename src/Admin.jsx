@@ -19,6 +19,7 @@ import {
   Image,
   Send,
   Download,
+  Lightbulb,
 } from "lucide-react";
 import { ensureSeed, login, resetPw, session, logout } from "./auth";
 import { AppProvider, useApp, toggleTheme } from "./ctx";
@@ -31,6 +32,7 @@ import Inbox, { fetchInbox } from "./Inbox";
 import { RemoteProvider, Review, RemoteData } from "./remote";
 import { unlock } from "./vault";
 import { SitePage } from "./SiteEditor";
+import AdvicesAdmin from "./AdvicesAdmin";
 import { exportXlsx } from "./io";
 import logoImg from "../img/Black and White Beef Farm Logo.png";
 function Login({ done }) {
@@ -175,6 +177,7 @@ function SyncBadge() {
 const ModPage = () => {
   const { k } = useParams();
   const m = mod(k);
+  if (k === "advices") return <Navigate to="/admin/advices" />;
   return m ? <Crud key={k} mod={m} /> : <Navigate to="/admin" />;
 };
 function Shell({ out }) {
@@ -274,6 +277,9 @@ function Shell({ out }) {
               ))}
           </div>
         ))}
+        <NavLink to="/admin/advices">
+          <Lightbulb size={16} /> Advices
+        </NavLink>
         {remote ? (
           <>
             <NavLink to="/admin/site">
@@ -312,6 +318,7 @@ function Shell({ out }) {
           <Route path="notifications" element={<Reminders />} />
           <Route path="finance" element={<Finance />} />
           <Route path="m/:k" element={<ModPage />} />
+          <Route path="advices" element={<AdvicesAdmin />} />
           {remote ? (
             <>
               <Route path="site" element={<SitePage />} />

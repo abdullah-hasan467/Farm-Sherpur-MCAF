@@ -821,3 +821,45 @@ img.logo {
 }
 
 /* Hasan */
+
+/* ───────── Advices (admin) ───────── */
+.adv-msg { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 8px; margin: 10px 0; border-left: 4px solid var(--p); background: var(--c); }
+.adv-msg.err { border-color: #d33; color: #c0392b; }
+.adv-msg .ic { margin-left: auto; }
+.adv-st { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 99px; }
+.adv-st.live { background: rgba(31, 107, 67, 0.16); color: var(--p); }
+.adv-st.draft { background: rgba(160, 130, 20, 0.18); }
+.adv-fields { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.adv-newcat { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.adv-newcat input { width: auto; flex: 1 1 200px; }
+.adv-drop { border: 2px dashed var(--bd); border-radius: 10px; padding: 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.adv-drop.on { border-color: var(--p); background: rgba(31, 107, 67, 0.06); }
+.adv-mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-top: 12px; }
+.adv-mi { position: relative; border: 1px solid var(--bd); border-radius: 10px; padding: 8px; background: var(--bg); }
+.adv-mi img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 6px; }
+.adv-mi em { position: absolute; left: 12px; top: 12px; background: var(--p); color: #fff; font-style: normal; font-size: 10px; padding: 2px 8px; border-radius: 99px; }
+.adv-mi input { font-size: 12px; padding: 5px 7px; }
+.adv-mb { display: flex; gap: 2px; align-items: center; margin-top: 4px; }
+.adv-mb .ic, label.ic { cursor: pointer; display: inline-flex; }
+.adv-add { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.adv-add input { width: auto; flex: 1 1 260px; }
+.adv-vlist { display: grid; gap: 12px; margin-top: 12px; }
+.adv-vi { display: grid; grid-template-columns: minmax(180px, 300px) 1fr; gap: 12px; border: 1px solid var(--bd); border-radius: 10px; padding: 10px; background: var(--bg); }
+.adv-vprev { aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; display: grid; place-items: center; }
+.adv-vprev iframe, .adv-vprev video { width: 100%; height: 100%; border: 0; }
+.adv-vprev a { color: #fff; }
+.adv-vinfo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.adv-flist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.adv-flist li { display: flex; align-items: center; gap: 10px; border: 1px solid var(--bd); border-radius: 8px; padding: 6px 10px; background: var(--bg); }
+.adv-flist input { flex: 1; min-width: 0; }
+.adv-work { position: sticky; bottom: 56px; z-index: 5; display: flex; align-items: center; gap: 10px; background: var(--c); border: 1px solid var(--bd); border-radius: 10px; padding: 9px 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15); }
+.adv-spin { width: 16px; height: 16px; border: 2px solid var(--bd); border-top-color: var(--p); border-radius: 50%; animation: adv-rot 0.8s linear infinite; display: inline-block; }
+@keyframes adv-rot { to { transform: rotate(360deg); } }
+.adv-bar2 { flex: 1; max-width: 220px; height: 6px; background: var(--bd); border-radius: 99px; overflow: hidden; }
+.adv-bar2 b { display: block; height: 100%; background: var(--p); transition: width 0.2s; }
+.adv-actions { position: sticky; bottom: 0; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; padding: 12px 0; background: var(--bg); }
+.adv-prevbox { max-width: 920px; }
+.adv-prevbox a { pointer-events: none; }
+.adv-prevbox .adv-files a, .adv-prevbox .adv-video a { pointer-events: auto; }
+.adv-ptitle { margin: 12px 0 4px; }
+@media (max-width: 640px) { .adv-vi { grid-template-columns: 1fr; } }

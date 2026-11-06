@@ -39,6 +39,7 @@ import { today } from "./calc";
 import { isLocal } from "./env";
 import { toggleTheme } from "./ctx";
 import { useInbox } from "./Inbox";
+import { AdvicesPage, AdviceDetail } from "./Advices";
 
 import cow from "./assets/cow.svg";
 import goat from "./assets/goat.svg";
@@ -1384,6 +1385,7 @@ function Layout() {
       ],
       ["Projects", "/projects"],
       ["Blog", "/blog"],
+      ["Advices", "/advices"],
     ];
 
   return (
@@ -1523,15 +1525,12 @@ function Layout() {
         </div>
            
         <div className="fbot">
-          © {new Date().getFullYear()}
-          {/* {d.farm.name} */}
-          {" MCAF"} — All rights reserved.
-          <br /> {" Designed & Developed by Hasan "}
-        </div>
-        {/* <>
+          © {new Date().getFullYear()} {d.farm.name}{" "}
+          <>
             {" "}
             · <Link to="/admin">{isLocal ? "Admin" : "Admin login"}</Link>
-          </> */}
+          </>
+        </div>
       </footer>
        {" "}
       {top && (
@@ -1603,7 +1602,8 @@ export default function Public() {
     <PC.Provider value={{ d, cart }}>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<Home />} /> {" "}
+          <Route index element={<Home />} />
+           {" "}
           <Route
             path="about"
             element={
@@ -1675,7 +1675,8 @@ export default function Public() {
             path="product/:id"
             element={<Detail kind="product" base="product" />}
           />
-          <Route path="cart" element={<Cart />} /> {" "}
+          <Route path="cart" element={<Cart />} />
+           {" "}
           <Route
             path="projects"
             element={
@@ -1706,6 +1707,11 @@ export default function Public() {
             }
           />
           <Route path="blog/:id" element={<Detail kind="blog" base="blog" />} />
+          <Route path="advices" element={<AdvicesPage d={d} Page={Page} />} />
+          <Route
+            path="advices/:id"
+            element={<AdviceDetail d={d} Page={Page} />}
+          />
             <Route path="contact" element={<Contact />} />
         </Route>
       </Routes>

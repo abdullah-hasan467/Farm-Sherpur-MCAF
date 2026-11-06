@@ -182,7 +182,7 @@ export async function applyImport({ tables, lists, profile }) {
 const rowsOf = (m, D) =>
   (D[m.k] || []).map((r) =>
     Object.fromEntries(
-      m.f.filter((f) => f.t !== "i").map((f) => [f.l, r[f.k] ?? ""]),
+      m.f.filter((f) => f.t !== "i" && f.t !== "j").map((f) => [f.l, r[f.k] ?? ""]),
     ),
   );
 export function exportXlsx(D, keys, name) {
@@ -197,7 +197,7 @@ export function exportXlsx(D, keys, name) {
 }
 export function exportPdf(m, D, title) {
   const d = new jsPDF({ orientation: "landscape" }),
-    f = m.f.filter((f) => f.t !== "i" && f.t !== "a" && f.t !== "b");
+    f = m.f.filter((f) => f.t !== "i" && f.t !== "j" && f.t !== "a" && f.t !== "b");
   d.text(title || m.label, 14, 14);
   autoTable(d, {
     startY: 20,
