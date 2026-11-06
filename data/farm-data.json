@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-06T10:53:19.102Z",
+  "rev": "2026-11-06T10:55:11.140Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -497,19 +497,6 @@
       }
     ],
     "daily": [
-      {
-        "date": "2026-11-02",
-        "id": "MCAF-G-F-10002026070001526",
-        "cat": "Livestock Purchase",
-        "desc": "New Goat, G-007",
-        "payee": "Local Market",
-        "amount": 4500,
-        "method": "Cash",
-        "bill": "",
-        "tag": "G-007",
-        "notes": "",
-        "rid": "MCAF-G-F-10002026070001526"
-      },
       {
         "date": "2026-07-18",
         "id": "X2DEK234434",
@@ -1533,7 +1520,7 @@
     "location": "Shonnashir Chor",
     "contact": "01799625673",
     "email": "mahbubacattle.agrofarm@gmail.com",
-    "established": "10th January, 2026",
+    "established": "10th July, 2026",
     "announcements": [
       {
         "id": "A-MW3UOF5CKZ2",
