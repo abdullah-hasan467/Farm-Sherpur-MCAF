@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-10T14:28:54.091Z",
+  "rev": "2026-11-13T05:40:13.661Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -25,7 +25,7 @@
         "doe": "",
         "buck": "",
         "mating": "2026-08-14",
-        "status": "Pregnant",
+        "status": "Miscarriage",
         "actual": "",
         "kids": "",
         "mk": "",
