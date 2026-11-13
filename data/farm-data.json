@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-13T05:46:22.197Z",
+  "rev": "2026-11-13T05:47:39.197Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -21,7 +21,7 @@
         "shed": "Shed-02",
         "pen": "Pen-A",
         "health": "Healthy",
-        "breeding": "Pregnant",
+        "breeding": "Miscarriage",
         "doe": "",
         "buck": "",
         "mating": "2026-08-14",
