@@ -10,12 +10,16 @@ import {
   X,
   Languages,
   Settings2,
+  History as HistIcon,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useApp } from "./ctx";
 import { DERIVE, num, allAnimals, today, checkRec } from "./calc";
 import { bn } from "../shared/bn";
 import { mod as getMod } from "../shared/modules";
 import { exportXlsx, exportPdf, newId } from "./io";
+import { trackChanges, archiveAnimal } from "./historyCore";
+const ANIMAL_MODS = ["goats", "cattle", "animals"];
 const GOOD = [
     "Paid",
     "Up To Date",
@@ -228,6 +232,10 @@ function Form({ mod, rec, onClose }) {
     if (m.k === "goats" && !r.id) r.id = r.tag;
     r.rid = rec?.rid || (m.id ? String(r[m.id]) : newId({}));
     await api.put(m.k, r);
+    // keep the values that were just overwritten (e.g. the previous mating date) in the Animal History Log
+    try {
+      await trackChanges(api, T, m.k, rec, r);
+    } catch {}
     onClose();
   };
   return (
@@ -431,15 +439,24 @@ export default function Crud({ mod }) {
       ? { ...(T[r._from] || []).find((x) => x.rid === r._rid), __m: r._from }
       : r;
   const del = async (r) => {
-    const v = r._from;
+    const v = r._from,
+      isAn = ANIMAL_MODS.includes(v || mod.k);
     if (
       confirm(
-        v
+        (v
           ? `This record comes from ${getMod(v).label}. Delete that source record permanently?`
-          : "Delete this record permanently?",
+          : "Delete this record permanently?") +
+          (isAn
+            ? "\n\nIts history (matings, kidding, miscarriages…) stays saved in History & Reports."
+            : ""),
       )
-    )
+    ) {
+      if (isAn)
+        try {
+          await archiveAnimal(api, D, r);
+        } catch {}
       await api.del(v || mod.k, v ? { ...raw(r) } : r);
+    }
   };
   return (
     <div>
@@ -578,6 +595,15 @@ export default function Crud({ mod }) {
                   ))}
                   {isA && <td>{r._src}</td>}
                   <td className="act">
+                    {ANIMAL_MODS.includes(mod.k) && (
+                      <Link
+                        className="ic"
+                        title="History & PDF report"
+                        to={"/admin/history/" + encodeURIComponent(r.tag || r.id || "")}
+                      >
+                        <HistIcon size={15} />
+                      </Link>
+                    )}
                     {!isA && (
                       <button className="ic" onClick={() => setEdit(raw(r))}>
                         <Pencil size={15} />

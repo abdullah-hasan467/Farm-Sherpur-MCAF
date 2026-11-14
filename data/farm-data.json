@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-13T05:47:39.197Z",
+  "rev": "2026-11-14T09:09:41.640Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -21,11 +21,11 @@
         "shed": "Shed-02",
         "pen": "Pen-A",
         "health": "Healthy",
-        "breeding": "Miscarriage",
+        "breeding": "Bred",
         "doe": "",
         "buck": "",
         "mating": "2026-08-14",
-        "status": "Miscarriage",
+        "status": "Pregnant",
         "actual": "",
         "kids": "",
         "mk": "",
@@ -756,6 +756,34 @@
         "tag": "G-004",
         "notes": "N/A",
         "rid": "X2DEK234453"
+      }
+    ],
+    "events": [
+      {
+        "id": "EV-MWG6C9U5004",
+        "rid": "EV-MWG6C9U5004",
+        "tag": "G-001",
+        "date": "2026-11-14",
+        "type": "Miscarriage",
+        "partner": "",
+        "count": "",
+        "details": "Date added from History",
+        "cost": "",
+        "notes": "Suddenly Happen by Sanir Ma",
+        "src": "Edited by hand"
+      },
+      {
+        "id": "EV-MWG6PPNF22B",
+        "rid": "EV-MWG6PPNF22B",
+        "tag": "G-006",
+        "date": "2026-08-08",
+        "type": "Death",
+        "partner": "",
+        "count": "",
+        "details": "Date added from History",
+        "cost": "",
+        "notes": "Heavy Cold and Fever",
+        "src": "Entered by hand"
       }
     ],
     "orders": [],

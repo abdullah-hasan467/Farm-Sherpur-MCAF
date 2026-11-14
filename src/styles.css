@@ -863,3 +863,11 @@ img.logo {
 .adv-prevbox .adv-files a, .adv-prevbox .adv-video a { pointer-events: auto; }
 .adv-ptitle { margin: 12px 0 4px; }
 @media (max-width: 640px) { .adv-vi { grid-template-columns: 1fr; } }
+
+/* History & Reports */
+.b.n { background: rgba(120, 130, 125, 0.16); color: var(--t); }
+.hist-back { margin-bottom: 8px; text-decoration: none; }
+.hist-pick { display: grid; gap: 6px; margin-top: 6px; }
+.hist-pick label { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--bd); border-radius: 8px; font-size: 14px; color: var(--t); }
+.hist-pick label span { flex: 1; }
+.hist-pick label .btn { margin-top: 0; padding: 4px 10px; }

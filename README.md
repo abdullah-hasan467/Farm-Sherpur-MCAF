@@ -39,6 +39,7 @@ Forms (orders/contact/newsletter) on the live site arrive in Netlify → Forms.
     npm run build   → dist/ (Netlify runs this automatically)      npm run preview
 
 ## Latest changes
+- **History & Reports (PDF)** (see `HISTORY-REPORTS-FEATURE.md`): per-animal history (purchase, every mating date and count, pregnancy, kidding/calving, miscarriage dates, treatments, vaccinations) with PDF download/view; report builder for any section or the whole project; previous values are kept automatically on edit and delete.
 - **Advices — public advice & knowledge-sharing section** (see `ADVICES-FEATURE.md`): new *Advices* menu item with searchable/filterable advice cards and detail pages (photo gallery, videos, attachments, medical disclaimer), and an *Advices* manager in Admin (create, edit, publish, unpublish, delete; Medicine & Health fields; multi-photo / video / attachment uploads saved as files in `public/advices/`).
 - **Finance section — fully coordinated and traceable** (details in `FINANCE-SYNC-CHANGES.md`)
   - **Daily Money Usage = cash book.** Every row that is not a bill payment appears in **Expenses** automatically (Source column, id `EXD-<TX id>`) with its category and expense type (Operating / Capital). Edit or delete it in Daily Money Usage — nothing is typed twice and nothing is counted twice.

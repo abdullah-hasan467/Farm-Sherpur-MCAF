@@ -25,6 +25,13 @@ db.version(3).stores({
   lists: "k",
   ...Object.fromEntries(MODS.map((m) => [m.k, "rid"])),
 });
+// v4: adds the Animal History Log table (every mating, miscarriage, kidding… is kept; existing data is kept)
+db.version(4).stores({
+  meta: "k",
+  users: "u",
+  lists: "k",
+  ...Object.fromEntries(MODS.map((m) => [m.k, "rid"])),
+});
 export const DEF = {
   name: "MAHBUBA CATTLE AND AGRO FARM",
   location: "Shonnashir Chor",

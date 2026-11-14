@@ -20,6 +20,7 @@ import {
   Send,
   Download,
   Lightbulb,
+  History as HistIcon,
 } from "lucide-react";
 import { ensureSeed, login, resetPw, session, logout } from "./auth";
 import { AppProvider, useApp, toggleTheme } from "./ctx";
@@ -33,6 +34,7 @@ import { RemoteProvider, Review, RemoteData } from "./remote";
 import { unlock } from "./vault";
 import { SitePage } from "./SiteEditor";
 import AdvicesAdmin from "./AdvicesAdmin";
+import HistoryPage from "./History";
 import { exportXlsx } from "./io";
 import logoImg from "../img/Black and White Beef Farm Logo.png";
 function Login({ done }) {
@@ -260,6 +262,9 @@ function Shell({ out }) {
         <NavLink to="/admin/finance">
           <Wallet size={16} /> Financial Reports
         </NavLink>
+        <NavLink to="/admin/history">
+          <HistIcon size={16} /> History & Reports
+        </NavLink>
         {GROUPS.map(([g, ks]) => (
           <div key={g}>
             <button
@@ -317,6 +322,8 @@ function Shell({ out }) {
           <Route index element={<Dashboard />} />
           <Route path="notifications" element={<Reminders />} />
           <Route path="finance" element={<Finance />} />
+          <Route path="history" element={<HistoryPage />} />
+          <Route path="history/:tag" element={<HistoryPage />} />
           <Route path="m/:k" element={<ModPage />} />
           <Route path="advices" element={<AdvicesAdmin />} />
           {remote ? (
