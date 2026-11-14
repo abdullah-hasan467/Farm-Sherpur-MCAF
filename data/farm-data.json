@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-14T09:09:41.640Z",
+  "rev": "2026-11-14T09:10:59.903Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -21,11 +21,11 @@
         "shed": "Shed-02",
         "pen": "Pen-A",
         "health": "Healthy",
-        "breeding": "Bred",
+        "breeding": "Not Bred",
         "doe": "",
         "buck": "",
         "mating": "2026-08-14",
-        "status": "Pregnant",
+        "status": "Not Bred",
         "actual": "",
         "kids": "",
         "mk": "",
@@ -784,6 +784,32 @@
         "cost": "",
         "notes": "Heavy Cold and Fever",
         "src": "Entered by hand"
+      },
+      {
+        "id": "EV-MWG6RE1H39Q",
+        "rid": "EV-MWG6RE1H39Q",
+        "tag": "G-001",
+        "date": "2026-11-14",
+        "type": "Status Change",
+        "partner": "",
+        "count": "",
+        "details": "Pregnancy status: Pregnant → Not Bred",
+        "cost": "",
+        "notes": "",
+        "src": "Auto-saved when the record was edited"
+      },
+      {
+        "id": "EV-MWG6RE1R48H",
+        "rid": "EV-MWG6RE1R48H",
+        "tag": "G-001",
+        "date": "2026-11-14",
+        "type": "Status Change",
+        "partner": "",
+        "count": "",
+        "details": "Breeding status: Bred → Not Bred",
+        "cost": "",
+        "notes": "",
+        "src": "Auto-saved when the record was edited"
       }
     ],
     "orders": [],
