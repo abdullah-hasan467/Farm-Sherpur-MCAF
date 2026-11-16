@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-14T09:10:59.903Z",
+  "rev": "2026-11-16T11:50:17.775Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -497,6 +497,19 @@
       }
     ],
     "daily": [
+      {
+        "date": "2026-11-14",
+        "id": "MCAF-G-F-1000202607000145245",
+        "cat": "Medicine",
+        "desc": "Saanir Ma's Goat",
+        "payee": "",
+        "amount": 200,
+        "method": "Mobile Banking",
+        "bill": "",
+        "tag": "G-001, G-002",
+        "notes": "",
+        "rid": "MCAF-G-F-1000202607000145245"
+      },
       {
         "date": "2026-07-18",
         "id": "X2DEK234434",
