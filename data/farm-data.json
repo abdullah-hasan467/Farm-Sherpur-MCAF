@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-16T11:50:17.775Z",
+  "rev": "2026-11-16T11:51:11.909Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -506,7 +506,7 @@
         "amount": 200,
         "method": "Mobile Banking",
         "bill": "",
-        "tag": "G-001, G-002",
+        "tag": "G-001",
         "notes": "",
         "rid": "MCAF-G-F-1000202607000145245"
       },
