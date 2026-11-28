@@ -1,31 +1,9 @@
 import { useState, useEffect } from "react";
-import {
-  Routes,
-  Route,
-  NavLink,
-  Link,
-  Navigate,
-  useParams,
-} from "react-router-dom";
-import {
-  LayoutDashboard,
-  Bell,
-  Wallet,
-  Settings as Gear,
-  Database,
-  ChevronDown,
-  LogOut,
-  Globe,
-  Image,
-  Send,
-  Download,
-  Lightbulb,
-  History as HistIcon,
-} from "lucide-react";
+import { Routes, Route, Link, Navigate, useParams, useLocation } from "react-router-dom";
 import { ensureSeed, login, resetPw, session, logout } from "./auth";
-import { AppProvider, useApp, toggleTheme } from "./ctx";
+import { AppProvider, useApp } from "./ctx";
 import { isLocal } from "./env";
-import { GROUPS, mod } from "../shared/modules";
+import { mod } from "../shared/modules";
 import Crud from "./Crud";
 import { Dashboard, Reminders, Finance, useReminders } from "./Pages";
 import { Settings, Data } from "./Settings";
@@ -35,7 +13,17 @@ import { unlock } from "./vault";
 import { SitePage } from "./SiteEditor";
 import AdvicesAdmin from "./AdvicesAdmin";
 import HistoryPage from "./History";
-import { exportXlsx } from "./io";
+import Planner from "./Planner";
+import FarmCalendar from "./Calendar";
+import { Topbar, Sidebar, MobileBar } from "./Layout";
+import Palette from "./Palette";
+import PageSettings from "./PageSettings";
+import { Toaster } from "./toast";
+import ActivityLog from "./ActivityLog";
+import { logAuth } from "./activity";
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "./db";
+import "./admin.css";
 import logoImg from "../img/Black and White Beef Farm Logo.png";
 function Login({ done }) {
   const [mode, setMode] = useState("login"),
@@ -60,6 +48,7 @@ function Login({ done }) {
           sessionStorage.studioK = r.K;
           sessionStorage.studioU = u;
           sessionStorage.studioR = r.role;
+          logAuth("login", u, r.role);
           fetch("/api/login", {
             method: "POST",
             headers: { "content-type": "application/json" },
@@ -70,6 +59,7 @@ function Login({ done }) {
             .catch(() => {});
           done();
         } catch {
+          logAuth("failed", u);
           setErr("Invalid username or password");
         }
       } else {
@@ -82,8 +72,13 @@ function Login({ done }) {
             setP("");
             setOk("Password reset — please sign in");
           } else setErr("Wrong username or recovery code");
-        } else
-          (await login(u, p)) ? done() : setErr("Invalid username or password");
+        } else if (await login(u, p)) {
+          logAuth("login", u, session()?.role);
+          done();
+        } else {
+          logAuth("failed", u);
+          setErr("Invalid username or password");
+        }
       }
     } finally {
       setBusy(false);
@@ -159,23 +154,6 @@ function Login({ done }) {
     </div>
   );
 }
-function SyncBadge() {
-  const [s, setS] = useState("saved");
-  useEffect(() => {
-    const f = (e) => setS(e.detail);
-    window.addEventListener("farm-sync", f);
-    return () => window.removeEventListener("farm-sync", f);
-  }, []);
-  return (
-    <div className={"sync " + s}>
-      {s === "saved"
-        ? "✔ Saved to project files"
-        : s === "saving"
-          ? "Saving…"
-          : "⚠ Not saving to files (run npm run dev)"}
-    </div>
-  );
-}
 const ModPage = () => {
   const { k } = useParams();
   const m = mod(k);
@@ -183,22 +161,32 @@ const ModPage = () => {
   return m ? <Crud key={k} mod={m} /> : <Navigate to="/admin" />;
 };
 function Shell({ out }) {
-  const { S, remote, drafts, D } = useApp(),
+  const { S, remote, drafts } = useApp(),
     sup = isLocal && session()?.role === "super",
-    n = useReminders().length,
-    [open, setOpen] = useState({
-      Livestock: 1,
-      Production: 1,
-      Finance: 1,
-      Customers: 1,
-      Website: 1,
+    rem = useReminders(),
+    loc = useLocation(),
+    [open, setOpenRaw] = useState(() => {
+      try {
+        return JSON.parse(localStorage.navOpen);
+      } catch {
+        return { Overview: 1, Livestock: 1, Production: 1, Finance: 1, System: 1 };
+      }
     }),
+    [drawer, setDrawer] = useState(false),
+    [wide, setWide] = useState(() => localStorage.navHide === "1"),
     [show, setShow] = useState(false),
     [shown, setShown] = useState(false),
     [tick, setTick] = useState(0),
     [box, setBox] = useState([]),
     [inboxErr, setInboxErr] = useState(""),
     [imp, setImp] = useState([]);
+  const setOpen = (v) => {
+    setOpenRaw(v);
+    try {
+      localStorage.navOpen = JSON.stringify(v);
+    } catch {}
+  };
+  useEffect(() => setDrawer(false), [loc.pathname]);
   useEffect(() => {
     if (!sup) return;
     fetchInbox().then((r) => {
@@ -210,9 +198,12 @@ function Shell({ out }) {
       }
     });
   }, [tick]);
-  const nd = Object.keys(drafts || {}).length;
+  const nd = Object.keys(drafts || {}).length,
+    user = remote ? sessionStorage.studioU : session()?.u,
+    role = remote ? sessionStorage.studioR : session()?.role,
+    me = useLiveQuery(() => (user ? db.users.get(user) : undefined), [user]);
   return (
-    <div className="shell">
+    <div className="shell app">
       {show && (
         <Inbox
           list={[...box, ...imp]}
@@ -225,122 +216,70 @@ function Shell({ out }) {
           }
         />
       )}
-      <aside>
-        <div className="brand">
-          <img src={S.logo || logoImg} alt="" /> <span>{S.name}</span>
+      <Topbar
+        S={S}
+        logo={S.logo || logoImg}
+        photo={me?.photo}
+        wide={wide}
+        onWide={() => {
+          localStorage.navHide = wide ? "0" : "1";
+          setWide(!wide);
+        }}
+        remote={remote}
+        user={user}
+        role={role}
+        reminders={rem}
+        onMenu={() => setDrawer(true)}
+        onLogout={out}
+        sup={sup}
+        pending={box.length}
+        inboxErr={inboxErr}
+        onPending={() => setShow(true)}
+      />
+      <div className={"app-body" + (wide ? " nomenu" : "")}>
+        <Sidebar
+          remote={remote}
+          open={open}
+          setOpen={setOpen}
+          badges={{ n: rem.length, d: nd }}
+          drawer={drawer}
+          close={() => setDrawer(false)}
+        />
+        {drawer && <div className="scrim" onClick={() => setDrawer(false)} />}
+        <div className="content">
+          <div className="page" key={loc.pathname}>
+            <Routes>
+              <Route index element={<Dashboard />} />
+              <Route path="notifications" element={<Reminders />} />
+              <Route path="finance" element={<Finance />} />
+              <Route path="activity" element={<ActivityLog />} />
+              <Route path="calendar" element={<FarmCalendar />} />
+              <Route path="planner" element={<Planner />} />
+              <Route path="history" element={<HistoryPage />} />
+              <Route path="history/:tag" element={<HistoryPage />} />
+              <Route path="m/:k" element={<ModPage />} />
+              <Route path="advices" element={<AdvicesAdmin />} />
+              {remote ? (
+                <>
+                  <Route path="site" element={<SitePage />} />
+                  <Route path="review" element={<Review />} />
+                  <Route path="data" element={<RemoteData />} />
+                </>
+              ) : (
+                <>
+                  <Route path="settings" element={<Settings />} />
+                  <Route path="data" element={<Data />} />
+                </>
+              )}
+              <Route path="*" element={<Navigate to="/admin" />} />
+            </Routes>
+          </div>
         </div>
-        {remote ? (
-          <div className="sync saved">
-            👤 {sessionStorage.studioU} ·{" "}
-            {sessionStorage.studioR === "super" ? "Super Admin" : "Admin"}
-            <br />
-            Edits are sent for approval
-          </div>
-        ) : (
-          <SyncBadge />
-        )}
-        {sup && (
-          <button
-            className="grp"
-            onClick={() => setShow(true)}
-            title={
-              inboxErr === "not-configured"
-                ? "Set SITE_URL and SESSION_SECRET in .env"
-                : ""
-            }
-          >
-            📥 Pending changes{" "}
-            {box.length > 0 ? `(${box.length})` : inboxErr ? "(off)" : ""}
-          </button>
-        )}
-        <NavLink to="/admin" end>
-          <LayoutDashboard size={16} /> Dashboard
-        </NavLink>
-        <NavLink to="/admin/notifications">
-          <Bell size={16} /> Notifications {n > 0 && <em>{n}</em>}
-        </NavLink>
-        <NavLink to="/admin/finance">
-          <Wallet size={16} /> Financial Reports
-        </NavLink>
-        <NavLink to="/admin/history">
-          <HistIcon size={16} /> History & Reports
-        </NavLink>
-        {GROUPS.map(([g, ks]) => (
-          <div key={g}>
-            <button
-              className="grp"
-              onClick={() => setOpen({ ...open, [g]: !open[g] })}
-            >
-              {g}
-              <ChevronDown size={14} />
-            </button>
-            {open[g] &&
-              ks.map((k) => (
-                <NavLink key={k} to={"/admin/m/" + k} className="sub">
-                  {mod(k).label}
-                </NavLink>
-              ))}
-          </div>
-        ))}
-        <NavLink to="/admin/advices">
-          <Lightbulb size={16} /> Advices
-        </NavLink>
-        {remote ? (
-          <>
-            <NavLink to="/admin/site">
-              <Image size={16} /> Images & announcements
-            </NavLink>
-            <NavLink to="/admin/review">
-              <Send size={16} /> Review & send {nd > 0 && <em>{nd}</em>}
-            </NavLink>
-            <NavLink to="/admin/data">
-              <Database size={16} /> Data & Backup
-            </NavLink>
-          </>
-        ) : (
-          <>
-            <NavLink to="/admin/settings">
-              <Gear size={16} /> Settings & Images
-            </NavLink>
-            <NavLink to="/admin/data">
-              <Database size={16} /> Data & Backup
-            </NavLink>
-          </>
-        )}
-        <Link to="/">
-          <Globe size={16} /> View public site
-        </Link>
-        <button className="grp" onClick={toggleTheme}>
-          ☀/🌙 Day / Night
-        </button>
-        <button className="grp" onClick={out}>
-          <LogOut size={14} /> Logout
-        </button>
-      </aside>
-      <main>
-        <Routes>
-          <Route index element={<Dashboard />} />
-          <Route path="notifications" element={<Reminders />} />
-          <Route path="finance" element={<Finance />} />
-          <Route path="history" element={<HistoryPage />} />
-          <Route path="history/:tag" element={<HistoryPage />} />
-          <Route path="m/:k" element={<ModPage />} />
-          <Route path="advices" element={<AdvicesAdmin />} />
-          {remote ? (
-            <>
-              <Route path="site" element={<SitePage />} />
-              <Route path="review" element={<Review />} />
-              <Route path="data" element={<RemoteData />} />
-            </>
-          ) : (
-            <>
-              <Route path="settings" element={<Settings />} />
-              <Route path="data" element={<Data />} />
-            </>
-          )}
-          <Route path="*" element={<Navigate to="/admin" />} />
-        </Routes>
-      </main>
+      </div>
+      <MobileBar onMenu={() => setDrawer(true)} />
+      <Palette />
+      <PageSettings />
+      <Toaster />
     </div>
   );
 }
@@ -353,6 +292,8 @@ export default function Admin() {
           : null,
     [s, setS] = useState(cur);
   const out = () => {
+    const w = cur();
+    if (w) logAuth("logout", w.u, w.role || sessionStorage.studioR);
     if (isLocal) logout();
     else
       ["studio", "studioU", "studioR", "studioK"].forEach((k) =>

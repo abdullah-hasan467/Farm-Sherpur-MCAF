@@ -23,6 +23,8 @@ import {
   previewPdf,
 } from "./reportPdf";
 import { Badge } from "./Crud";
+import { growth, family } from "./farmCore";
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 
 const EV = {
   Mating: "y",
@@ -41,6 +43,7 @@ const SRC = {
   health: "Health record",
   vaccination: "Vaccination record",
   sales: "Sales record",
+  weights: "Weight record",
 };
 const fd = (d) =>
   d
@@ -101,8 +104,8 @@ function EventForm({ tag, init, onClose }) {
   };
   return (
     <div className="modal">
-      <form className="card form" onSubmit={save}>
-        <div className="row">
+      <form className="card form mform" onSubmit={save}>
+        <div className="row mh">
           <h3>
             {init?.rid ? "Edit" : "Add"} history event — {tag}
           </h3>
@@ -110,6 +113,7 @@ function EventForm({ tag, init, onClose }) {
             <X size={18} />
           </button>
         </div>
+        <div className="mb">
         <div className="grid">
           <label>
             Event type
@@ -161,7 +165,8 @@ function EventForm({ tag, init, onClose }) {
           </label>
         </div>
         {err && <small className="err">{err}</small>}
-        <div className="row end">
+        </div>
+        <div className="row end mf">
           <button type="button" className="btn ghost" onClick={onClose}>
             Cancel
           </button>
@@ -184,6 +189,8 @@ function AnimalDetail({ tag }) {
       [animals, D, tag],
     ),
     H = useMemo(() => (a ? buildHistory(a, D) : null), [a, D]),
+    G = useMemo(() => (a && !a.removed ? growth(D, a) : null), [a, D]),
+    Fam = useMemo(() => (a && !a.removed ? family(a, D) : null), [a, D]),
     [form, setForm] = useState(null),
     [et, setEt] = useState(""),
     [from, setFrom] = useState(""),
@@ -311,6 +318,72 @@ function AnimalDetail({ tag }) {
         <Card t="Vaccinations" v={st.vaccinations} />
         <Card t="Total cost" v={m(st.totalCost)} s={"bought for " + m(st.purchaseCost)} />
       </div>
+      {!a.removed && (
+        <div className="charts">
+          <div className="card">
+            <div className="row">
+              <h4>
+                Weight & growth{" "}
+                {G.latest !== "" && (
+                  <small>
+                    latest {G.latest} kg{G.adg !== "" ? ` · ${G.adg} g/day average gain` : ""}
+                  </small>
+                )}
+              </h4>
+              <Link className="btn ghost" to="/admin/m/weights?new=1">
+                <Plus size={14} /> Record weight
+              </Link>
+            </div>
+            {G.rows.length > 1 ? (
+              <ResponsiveContainer height={190}>
+                <LineChart data={G.rows}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                  <YAxis unit=" kg" tick={{ fontSize: 11 }} domain={["auto", "auto"]} />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="weight" name="Weight (kg)" stroke="#1f6b43" strokeWidth={2.5} dot={{ r: 3 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <p className="hint">Record at least two weights to see the growth chart.</p>
+            )}
+          </div>
+          <div className="card">
+            <h4>Family</h4>
+            <div className="fam">
+              {[
+                ["Dam (mother)", Fam.dam, Fam.damRec],
+                ["Sire (father)", Fam.sire, Fam.sireRec],
+              ].map(([l, v, rec]) => (
+                <div key={l}>
+                  <small>{l}</small>
+                  {v ? (
+                    rec ? (
+                      <Link to={"/admin/history/" + encodeURIComponent(rec.tag || rec.id)}>{v}</Link>
+                    ) : (
+                      <span>{v}</span>
+                    )
+                  ) : (
+                    <span className="mut">not recorded</span>
+                  )}
+                </div>
+              ))}
+              <div>
+                <small>Offspring ({Fam.kids.length})</small>
+                <span className="chips">
+                  {Fam.kids.map((k) => (
+                    <Link key={k.tag || k.id} className="chip" to={"/admin/history/" + encodeURIComponent(k.tag || k.id)}>
+                      {k.tag || k.id}
+                    </Link>
+                  ))}
+                  {!Fam.kids.length && <span className="mut">none recorded</span>}
+                </span>
+              </div>
+            </div>
+            <p className="hint">Taken from the Dam ID / Sire ID fields of each animal.</p>
+          </div>
+        </div>
+      )}
       <p className="hint">
         <b>Mating dates:</b>{" "}
         {H.matings.length

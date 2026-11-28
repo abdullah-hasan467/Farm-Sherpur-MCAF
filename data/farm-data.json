@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-28T06:37:56.829Z",
+  "rev": "2026-11-28T17:51:08.198Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -228,7 +228,23 @@
       }
     ],
     "cattle": [],
-    "breeding": [],
+    "breeding": [
+      {
+        "id": "BR-0PGU86",
+        "rid": "BR-0PGU86",
+        "female": "MCAF-G-F-10002026070001",
+        "male": "",
+        "date": "2026-08-14",
+        "method": "",
+        "conf": "Not Bred",
+        "confDate": "",
+        "expected": "",
+        "actual": "",
+        "offspring": "",
+        "result": "",
+        "notes": "Added automatically from Goat Management"
+      }
+    ],
     "health": [
       {
         "id": "RC-XLRENM094",
@@ -804,6 +820,8 @@
         "rid": "X2DEK234453"
       }
     ],
+    "weights": [],
+    "tasks": [],
     "events": [
       {
         "id": "EV-MWG6C9U5004",
@@ -858,8 +876,8 @@
         "src": "Auto-saved when the record was edited"
       },
       {
-        "id": "EV-MX01GHO4012",
-        "rid": "EV-MX01GHO4012",
+        "id": "EV-MX0PGU7C0A7",
+        "rid": "EV-MX0PGU7C0A7",
         "tag": "G-001",
         "date": "2026-11-28",
         "type": "Status Change",
@@ -871,17 +889,17 @@
         "src": "Auto-saved when the record was edited"
       },
       {
-        "id": "EV-MX01GHOD1D3",
-        "rid": "EV-MX01GHOD1D3",
+        "id": "EV-MX0PGU7R1HS",
+        "rid": "EV-MX0PGU7R1HS",
         "tag": "G-001",
-        "date": "2026-11-28",
+        "date": "2026-11-19",
         "type": "Death",
         "partner": "",
         "count": "",
         "details": "Recorded when the health status was set to Died",
         "cost": "",
-        "notes": "",
-        "src": "Auto-saved when the record was edited"
+        "notes": "Due to Dysentery",
+        "src": "Edited by hand"
       }
     ],
     "orders": [],
@@ -1672,11 +1690,11 @@
         "until": "2027-02-01"
       }
     ],
-    "font": "Poppins",
+    "font": "Noto Sans Bengali",
     "headFont": "Poppins",
     "fontScale": 100,
     "title": "Mahbuba Cattle & Agro Farm",
-    "desc": "আমাদের ব্যবসা শুধু মুনাফা অর্জনের উদ্দেশ্যে প্রতিষ্ঠিত নয়। আমাদের লক্ষ্য হলো নিজেদের এলাকার মানুষের জন্য সর্বোত্তম, নিরাপদ, বিশুদ্ধ ও মানসম্মত পণ্য সরবরাহ করা।\nআমরা বিশ্বাস করি, একটি আদর্শ ব্যবসা তখনই সফল হয়, যখন ক্রেতা ন্যায্য মূল্যে ভালো পণ্য পান এবং বিক্রেতাও সততা ও পরিশ্রমের মাধ্যমে ন্যায্য মুনাফা অর্জন করেন।\nআমরা চাই, আমাদের ব্যবসার মাধ্যমে মানুষ উপকৃত হোক, কর্মসংস্থান সৃষ্টি হোক এবং সমাজে ইতিবাচক পরিবর্তন আসুক।\nআমাদের বিশ্বাস: ব্যবসায় বরকত আসে সততায়, বিশ্বাস তৈরি হয় আমানতদারিতে এবং প্রকৃত সফলতা আসে মানুষের কল্যাণে।\n",
+    "desc": "আমাদের লক্ষ্য শুধু মুনাফা নয়; সততা ও ন্যায্যতার সঙ্গে মানসম্মত পণ্য সরবরাহ, মানুষের কল্যাণ, কর্মসংস্থান ও সমাজের উন্নয়নের মাধ্যমে বরকত অর্জন।",
     "about": "Mahbuba Cattle & Agro Farm (MCAF) is an agricultural and livestock enterprise founded on a vision of delivering safe, fresh, and high-quality food to consumers. Established through the shared initiative of a family passionate about agriculture, innovation, and sustainable development, MCAF aims to bridge the gap between traditional farming and modern agricultural practices. Our farm focuses on livestock rearing, cattle and goat farming, poultry, and other agricultural activities. We are committed to maintaining quality, prioritizing animal welfare, and promoting responsible farming practices. From fresh milk and quality meat to healthy livestock and agricultural products, we strive to ensure reliability at every stage of production. With a vision for long-term growth, MCAF seeks to contribute to food security while supporting sustainable agriculture in Bangladesh. Our mission is simple: to bring nature's freshness, farm-raised quality, and trust directly to every household.",
     "products": "Live cattle\nGoats\nFresh milk",
     "currency": "৳",

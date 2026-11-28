@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import {
   Plus,
@@ -12,13 +12,16 @@ import {
   Settings2,
   History as HistIcon,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { toast } from "./toast";
+import { openSettings } from "./uiBus";
 import { useApp } from "./ctx";
 import { DERIVE, num, allAnimals, today, checkRec } from "./calc";
 import { bn } from "../shared/bn";
 import { mod as getMod } from "../shared/modules";
 import { exportXlsx, exportPdf, newId } from "./io";
 import { trackChanges, archiveAnimal } from "./historyCore";
+import { syncAfterSave, syncAfterDelete } from "./syncRules";
 const ANIMAL_MODS = ["goats", "cattle", "animals"];
 const GOOD = [
     "Paid",
@@ -28,9 +31,10 @@ const GOOD = [
     "Producing",
     "Recovered",
     "Delivered",
+    "Done",
   ],
-  BAD = ["Overdue", "Due", "Reorder Now", "Deceased", "Died", "Critical"],
-  WARN = ["Due Soon", "Low Stock", "Partial", "Under Treatment"];
+  BAD = ["Overdue", "Due", "Reorder Now", "Deceased", "Died", "Critical", "Urgent"],
+  WARN = ["Due Soon", "Low Stock", "Partial", "Under Treatment", "Due Today", "In Progress", "High"];
 export const Badge = ({ v }) =>
   GOOD.includes(v) ? (
     <span className="b g">{v}</span>
@@ -95,7 +99,7 @@ const shrink = (f) =>
     r.readAsDataURL(f);
   });
 // Inline add / delete manager for a dropdown list (e.g. Cattle animal types: Cow, Buffalo, Deer, Others…)
-function ListManager({ list, label, items, onSave }) {
+export function ListManager({ list, label, items, onSave }) {
   const [v, setV] = useState(""),
     add = () => {
       const t = v.trim();
@@ -236,12 +240,18 @@ function Form({ mod, rec, onClose }) {
     try {
       await trackChanges(api, T, m.k, rec, r);
     } catch {}
+    let also = [];
+    try {
+      also = await syncAfterSave(api, T, m.k, r, rec);
+    } catch {}
+    toast(`${m.label}: record ${rec ? "updated" : "added"}`);
+    if (also.length) setTimeout(() => toast("Also updated → " + also.join(" · "), "info"), 350);
     onClose();
   };
   return (
     <div className="modal">
-      <form className="card form" onSubmit={handleSubmit(save)}>
-        <div className="row">
+      <form className="card form mform" onSubmit={handleSubmit(save)}>
+        <div className="row mh">
           <h3>
             {rec ? "Edit" : "Add"} — {mod.label}
           </h3>
@@ -259,6 +269,7 @@ function Form({ mod, rec, onClose }) {
             </button>
           </span>
         </div>
+        <div className="mb">
         <div className="grid">
           {mod.f.map((f) => {
             const reg = register(f.k, {
@@ -372,7 +383,8 @@ function Form({ mod, rec, onClose }) {
             );
           })}
         </div>
-        <div className="row end">
+        </div>
+        <div className="row end mf">
           <button type="button" className="btn ghost" onClick={onClose}>
             Cancel
           </button>
@@ -400,7 +412,15 @@ export default function Crud({ mod }) {
     [page, setPage] = useState(0),
     [edit, setEdit] = useState(null),
     [fk, setFk] = useState(""),
-    [fv, setFv] = useState("");
+    [fv, setFv] = useState(""),
+    [sp, setSp] = useSearchParams();
+  // "?new=1" (from Quick add / Ctrl+K) opens a blank form straight away
+  useEffect(() => {
+    if (sp.get("new") && !isA) {
+      setEdit({});
+      setSp({}, { replace: true });
+    }
+  }, [sp]);
   const imgF = mod.f.find((f) => f.t === "i"),
     sel = mod.f.filter((f) => f.t === "s"),
     cols = mod.f.filter((f) => !["a", "i"].includes(f.t));
@@ -456,6 +476,11 @@ export default function Crud({ mod }) {
           await archiveAnimal(api, D, r);
         } catch {}
       await api.del(v || mod.k, v ? { ...raw(r) } : r);
+      toast("Record deleted", "info");
+      try {
+        const also = await syncAfterDelete(api, T, mod.k, r);
+        if (also.length) setTimeout(() => toast("Also updated → " + also.join(" · "), "info"), 350);
+      } catch {}
     }
   };
   return (
@@ -464,11 +489,16 @@ export default function Crud({ mod }) {
         <h2>
           {mod.label} <small>({all.length})</small>
         </h2>
-        {!isA && (
-          <button className="btn" onClick={() => setEdit({})}>
-            <Plus size={16} /> Add new
+        <span className="row tools">
+          <button className="btn ghost" onClick={() => openSettings("lists")} title="Fonts, text size, dropdown lists and team for this page">
+            <Settings2 size={15} /> Page settings
           </button>
-        )}
+          {!isA && (
+            <button className="btn" onClick={() => setEdit({})}>
+              <Plus size={16} /> Add new
+            </button>
+          )}
+        </span>
       </div>
       {isA && (
         <p className="hint">

@@ -7,6 +7,8 @@ export const FONTS = [
   "Lato",
   "Quicksand",
   "Playfair Display",
+  "Noto Sans Bengali",
+  "Hind Siliguri",
 ];
 import "@fontsource/poppins/latin-400.css";
 import "@fontsource/poppins/latin-700.css";
@@ -24,5 +26,7 @@ import "@fontsource/quicksand/latin-400.css";
 import "@fontsource/quicksand/latin-700.css";
 import "@fontsource/playfair-display/latin-400.css";
 import "@fontsource/playfair-display/latin-700.css";
-
-// Hasan
+import "@fontsource/noto-sans-bengali/bengali-400.css";
+import "@fontsource/noto-sans-bengali/bengali-700.css";
+import "@fontsource/hind-siliguri/bengali-400.css";
+import "@fontsource/hind-siliguri/bengali-700.css";

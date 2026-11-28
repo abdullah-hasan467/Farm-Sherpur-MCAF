@@ -26,6 +26,8 @@ const GOOD = [
     "Recovered",
     "Kidding / Calving",
     "Delivered",
+    "Done",
+    "Login",
   ],
   BAD = [
     "Overdue",
@@ -35,6 +37,8 @@ const GOOD = [
     "Died",
     "Critical",
     "Miscarriage",
+    "Urgent",
+    "Failed login",
   ],
   WARN = [
     "Due Soon",
@@ -42,6 +46,8 @@ const GOOD = [
     "Partial",
     "Under Treatment",
     "Pending",
+    "Due Today",
+    "In Progress",
     "Pregnant",
     "Under Observation",
     "No outcome recorded",
@@ -94,6 +100,7 @@ const SRC = {
   health: "Health record",
   vaccination: "Vaccination record",
   sales: "Sales record",
+  weights: "Weight record",
 };
 
 // ───────────────────────── layout helpers ─────────────────────────
@@ -446,6 +453,13 @@ function animalBlock(doc, S, H, y0) {
     ]),
     { status: [6] },
   );
+  y = h2(doc, "Weight & growth", y);
+  y = table(
+    doc,
+    y,
+    ["Date", "Weight (kg)", "Gain (kg)", "Days since last", "Daily gain (g/day)", "Notes"],
+    (H.weights || []).map((r) => [fd(r.date), n2(r.weight), n2(r.gain), r.days, r.adg, r.notes || ""]),
+  );
   y = h2(doc, "Cost summary", y);
   const sold = H.sales.reduce((s, r) => s + num(r.total), 0);
   const costRows = [
@@ -492,6 +506,7 @@ export const PORTIONS = [
   ["buying", "Animal purchase dates & costs"],
   ["health", "Health & treatment records"],
   ["vaccination", "Vaccination records"],
+  ["weights", "Weight & growth records"],
   ["milk", "Milk production"],
   ["feed", "Feed inventory & consumption"],
   ["sales", "Sales & customers"],
@@ -500,6 +515,7 @@ export const PORTIONS = [
   ["daily", "Daily money usage"],
   ["investment", "Farm investment & members"],
   ["suppliers", "Suppliers"],
+  ["tasks", "Tasks & to-do list"],
   ["log", "Animal History Log (every saved event)"],
   ["animalwise", "Animal-wise full history (one section per animal)"],
 ];
@@ -686,6 +702,29 @@ export function farmReport(ctx, opts) {
         { status: [7], foot: ["Total", "", "", "", "", $(tot(rows, (r) => r.cost)), "", ""] },
       );
     },
+    weights() {
+      const rows = (D.weights || [])
+        .filter((r) => inR(r.date) && mine(r.tag, r.animalId))
+        .sort((x, z) => String(x.date).localeCompare(String(z.date)));
+      sec("Weight & growth records", rows.length);
+      y = table(
+        doc,
+        y,
+        ["Date", "Tag", "Weight kg", "Gain kg", "Days since last", "Daily gain g/day", "Notes"],
+        rows.map((r) => [fd(r.date), r.tag, n2(r.weight), n2(r.gain), r.days, r.adg, r.notes || ""]),
+      );
+    },
+    tasks() {
+      const rows = (D.tasks || []).filter((r) => inR(r.due));
+      sec("Tasks & to-do list", rows.length);
+      y = table(
+        doc,
+        y,
+        ["Due", "Task", "Category", "Priority", "Status", "Assigned to", "Animal / tag", "Due status"],
+        rows.map((r) => [fd(r.due), r.title, r.cat, r.priority, r.status, r.assignee, r.tag, r.flag]),
+        { status: [4, 7] },
+      );
+    },
     milk() {
       const rows = (D.milk || []).filter((r) => inR(r.date) && mine(r.tag, r.animalId));
       sec("Milk production", rows.length);
@@ -823,4 +862,19 @@ export function farmReport(ctx, opts) {
   const title = one ? one.split(" (")[0] : "Farm Report";
   finish(doc, S, title);
   return { doc, name: `${safe(title)}-${today()}.pdf` };
+}
+
+// Login / Logout report
+export function activityPdf(rows, S, period) {
+  const doc = newDoc(false);
+  let y = banner(doc, S, "Login / Logout Report", period);
+  y = table(
+    doc,
+    y,
+    ["#", "User", "Role", "Action", "Date", "Time", "Device", "Session"],
+    rows.map((r, i) => [i + 1, r.u, r.role === "super" ? "Super Admin" : r.role ? "Admin" : "", r.label, r.date, r.time, r.dev, r.len]),
+    { status: [3], cols: { 0: { cellWidth: 9 } } },
+  );
+  finish(doc, S, "Login / Logout Report");
+  return { doc, name: `Login-Logout-Report-${today()}.pdf` };
 }

@@ -87,9 +87,19 @@ export const buildCtx = (T) => {
     const k = low(r.tag);
     buy[k] = (buy[k] || 0) + num(r.amount);
   });
+  const wt = {};
+  (T.weights || []).forEach((r) => {
+    const k = low(r.tag || r.animalId);
+    if (k && r.date && r.weight !== "" && r.weight != null)
+      (wt[k] ||= []).push(r);
+  });
+  Object.values(wt).forEach((a) =>
+    a.sort((x, y) => String(x.date).localeCompare(String(y.date))),
+  );
   return {
     T,
     D: {},
+    wt,
     an: Object.fromEntries((T.animals || []).map((a) => [a.id, a])),
     vacc: by(T.vaccination, "animalId"),
     milk: by(T.milk, "animalId"),
@@ -176,6 +186,39 @@ export const DERIVE = {
       : "",
   }),
   vaccination: (r) => ({ ...r, status: vstat(r) }),
+  weights: (r, c) => {
+    const L = (c.wt || {})[low(r.tag || r.animalId)] || [],
+      i = L.findIndex((x) => x.rid === r.rid),
+      p = i > 0 ? L[i - 1] : null;
+    if (!p || r.weight === "" || r.weight == null)
+      return { ...r, gain: "", days: "", adg: "" };
+    const d = diff(p.date, r.date),
+      g = num(r.weight) - num(p.weight);
+    return {
+      ...r,
+      gain: Math.round(g * 100) / 100,
+      days: d,
+      adg: d > 0 ? Math.round((g / d) * 1000) : "",
+    };
+  },
+  tasks: (r) => {
+    const t = today();
+    return {
+      ...r,
+      flag:
+        r.status === "Done" || r.status === "Cancelled"
+          ? r.status
+          : !r.due
+            ? ""
+            : r.due < t
+              ? "Overdue"
+              : r.due === t
+                ? "Due Today"
+                : r.due <= addDays(t, 3)
+                  ? "Due Soon"
+                  : "Upcoming",
+    };
+  },
   milk: (r) => {
     const t = num(r.am) + num(r.pm);
     return { ...r, total: t, rev: t * num(r.price) };

@@ -102,7 +102,10 @@ export function AppProvider({ children }) {
   return v ? (
     <C.Provider value={v}>{children}</C.Provider>
   ) : (
-    <div style={{ padding: 32 }}>Loading…</div>
+    <div className="boot">
+      <div className="aspin" />
+      <span>Loading farm data…</span>
+    </div>
   );
 }
 

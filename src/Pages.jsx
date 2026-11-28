@@ -29,6 +29,7 @@ import {
   same,
 } from "./calc";
 import { exportXlsx } from "./io";
+import { TodayPanel } from "./Today";
 const COL = [
   "#1f6b43",
   "#c9a227",
@@ -212,6 +213,8 @@ export function Dashboard() {
           )}
         </div>
       </div>
+      <TodayPanel />
+      <h3 className="sec-t">Overview</h3>
       <div className="stats">
         <Card
           t="New Orders"
@@ -510,6 +513,15 @@ export function useReminders() {
     .filter(([, e, a]) => e && !a && e >= t && e <= w)
     .forEach(([id, e]) =>
       L.push(["y", "Upcoming birth (30 days)", `${id} — expected ${e}`]),
+    );
+  (D.tasks || [])
+    .filter((r) => r.due && !["Done", "Cancelled"].includes(r.status) && r.due <= addDays(t, 3))
+    .forEach((r) =>
+      L.push([
+        r.due < t ? "r" : "y",
+        r.due < t ? "Task overdue" : "Task due soon",
+        `${r.title} (${r.due})`,
+      ]),
     );
   D.feedInv
     .filter((r) => r.status !== "Stock OK")

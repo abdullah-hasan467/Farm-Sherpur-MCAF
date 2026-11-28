@@ -14,13 +14,15 @@ import {
 import { changePw, session, addAdmin, removeUser } from "./auth";
 import { useLiveQuery } from "dexie-react-hooks";
 import { uid } from "./db";
+import Avatar from "./Avatar";
+import { shrinkSquare } from "./activity";
 const pick = (f) =>
   new Promise((res) => {
     const r = new FileReader();
     r.onload = () => res(r.result);
     r.readAsDataURL(f);
   });
-function Team() {
+export function Team() {
   const us = useLiveQuery(() => db.users.toArray(), []) || [],
     [n, setN] = useState({ u: "", p: "" }),
     [code, setCode] = useState(""),
@@ -35,7 +37,32 @@ function Team() {
         <tbody>
           {us.map((u) => (
             <tr key={u.u}>
-              <td>{u.u}</td>
+              <td>
+                <span className="who">
+                  <Avatar name={u.u} photo={u.photo} />
+                  <b>{u.u}</b>
+                </span>
+              </td>
+              <td>
+                <label className="btn ghost">
+                  {u.photo ? "Change photo" : "Add photo"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={async (e) => {
+                      const f = e.target.files[0];
+                      e.target.value = "";
+                      if (f) await db.users.put({ ...u, photo: await shrinkSquare(f) });
+                    }}
+                  />
+                </label>{" "}
+                {u.photo && (
+                  <button className="btn ghost" onClick={() => db.users.put({ ...u, photo: "" })}>
+                    Remove photo
+                  </button>
+                )}
+              </td>
               <td>
                 <span className={"b " + (u.role === "super" ? "y" : "g")}>
                   {u.role === "super" ? "Super Admin" : "Admin"}

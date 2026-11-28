@@ -215,6 +215,20 @@ export function buildHistory(a, D) {
         details: `Sold to ${s.customer || "—"} for ${num(s.total)} (paid ${num(s.paid)}, due ${num(s.due)})`,
       });
 
+  const wts = (D.weights || [])
+    .filter((w) => hit(k, w.tag, w.animalId) && w.date && w.weight !== "" && w.weight != null)
+    .sort((x, y) => x.date.localeCompare(y.date));
+  for (const w of wts)
+    add("Weight", w.date, {
+      src: "weights",
+      rid: w.rid,
+      details:
+        `${w.weight} kg` +
+        (w.gain !== "" && w.gain != null
+          ? ` (${w.gain >= 0 ? "+" : ""}${w.gain} kg in ${w.days} days = ${w.adg} g/day)`
+          : ""),
+    });
+
   // 5) merge duplicates (same type + same date), keeping the first and filling gaps from the others
   const seen = new Map(),
     T = [];
@@ -313,6 +327,15 @@ export function buildHistory(a, D) {
     milkDays: milk.length,
     milkLitres: sum(milk, (m) => num(m.am) + num(m.pm)),
     sold: sum(of("Sale"), () => 1),
+    latestWeight: wts.length ? num(wts[wts.length - 1].weight) : "",
+    weightAdg:
+      wts.length > 1 && diff(wts[0].date, wts[wts.length - 1].date) > 0
+        ? Math.round(
+            ((num(wts[wts.length - 1].weight) - num(wts[0].weight)) /
+              diff(wts[0].date, wts[wts.length - 1].date)) *
+              1000,
+          )
+        : "",
     pregnant: !!preg,
     expected: preg ? g.expected : "",
     daysPregnant: preg ? g.pdays : "",
@@ -329,6 +352,7 @@ export function buildHistory(a, D) {
     treat,
     vacc,
     stats,
+    weights: wts,
     health: (D.health || []).filter((h) => hit(k, h.tag, h.animalId)),
     vaccination: (D.vaccination || []).filter((v) => hit(k, v.tag, v.animalId)),
     sales: (D.sales || []).filter((s) => hit(k, s.tag, s.animalId)),
