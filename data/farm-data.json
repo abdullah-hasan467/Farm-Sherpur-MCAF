@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-20T05:22:28.540Z",
+  "rev": "2026-11-28T06:37:56.829Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -20,7 +20,7 @@
         "sire": "",
         "shed": "Shed-02",
         "pen": "Pen-A",
-        "health": "Healthy",
+        "health": "Died",
         "breeding": "Not Bred",
         "doe": "",
         "buck": "",
@@ -853,6 +853,32 @@
         "partner": "",
         "count": "",
         "details": "Breeding status: Bred → Not Bred",
+        "cost": "",
+        "notes": "",
+        "src": "Auto-saved when the record was edited"
+      },
+      {
+        "id": "EV-MX01GHO4012",
+        "rid": "EV-MX01GHO4012",
+        "tag": "G-001",
+        "date": "2026-11-28",
+        "type": "Status Change",
+        "partner": "",
+        "count": "",
+        "details": "Health status: Healthy → Died",
+        "cost": "",
+        "notes": "",
+        "src": "Auto-saved when the record was edited"
+      },
+      {
+        "id": "EV-MX01GHOD1D3",
+        "rid": "EV-MX01GHOD1D3",
+        "tag": "G-001",
+        "date": "2026-11-28",
+        "type": "Death",
+        "partner": "",
+        "count": "",
+        "details": "Recorded when the health status was set to Died",
         "cost": "",
         "notes": "",
         "src": "Auto-saved when the record was edited"
