@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-11-29T15:42:33.599Z",
+  "rev": "2026-11-29T15:44:27.919Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -630,19 +630,6 @@
         "tag": "G-001",
         "notes": "",
         "rid": "TX-05C6ED"
-      },
-      {
-        "date": "2026-11-23",
-        "id": "TX-PVPV6G",
-        "cat": "Utilities",
-        "desc": "Hossain And Saru",
-        "payee": "",
-        "amount": 400,
-        "method": "Cash",
-        "bill": "",
-        "tag": "",
-        "notes": "",
-        "rid": "TX-PVPV6G"
       },
       {
         "date": "2026-07-18",
