@@ -1,0 +1,93 @@
+/* ─────────────────────────────────────────────────────────────
+   Public website — alignment, spacing, responsive rules and motion.
+   Loaded after public.css. Mobile · tablet · laptop · large monitor.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --hh: 72px;
+  --maxw: 1240px;
+  --gut: clamp(16px, 4vw, 36px);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (min-width: 1700px) { :root { --maxw: 1360px; } }
+html { scroll-padding-top: calc(var(--hh) + 12px); }
+.site { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
+.site main { padding: 0; flex: none; min-width: 0; }
+.site img, .site video, .site iframe { max-width: 100%; }
+.site .wrap { max-width: var(--maxw); padding-inline: var(--gut); }
+.site section { padding: clamp(48px, 7vw, 96px) 0; }
+.site h1, .site h2, .site h3 { text-wrap: balance; }
+.site h2 { font-size: clamp(1.55rem, 2.6vw, 2.25rem); letter-spacing: -0.01em; }
+.site p { line-height: 1.7; }
+@media (min-width: 1800px) { .site { font-size: 1.06rem; } }
+
+/* ── header: same container as the page, never wider ── */
+.hdr .wrap { max-width: 1360px; }
+.hrow { height: var(--hh); gap: 14px; }
+.logo2 { flex: 0 1 auto; min-width: 0; }
+.logo2 .lname { white-space: nowrap; }
+.hdr nav { flex-wrap: nowrap; }
+.hdr { transition: box-shadow 0.3s, background 0.3s; }
+html.scrolled .hdr { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.09); }
+.hdr::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: linear-gradient(90deg, var(--p), var(--a)); transform-origin: 0 50%; transform: scaleX(var(--sp, 0)); transition: transform 0.12s linear; pointer-events: none; }
+.ni > a { transition: background 0.2s, color 0.2s; }
+.dd { transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
+@keyframes navIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+/* the menu folds into the ☰ button below 1240px so nothing is ever squeezed or cut off */
+@media (max-width: 1240px) {
+  .burger { display: grid !important; }
+  .hide { display: none; }
+  .hdr nav { position: absolute; top: var(--hh); left: 0; right: 0; background: var(--c); flex-direction: column; padding: 10px var(--gut) 18px; border-bottom: 1px solid var(--bd); display: none; margin: 0; white-space: normal; max-height: calc(100dvh - var(--hh) - 8px); overflow: auto; box-shadow: 0 22px 34px rgba(0, 0, 0, 0.12); }
+  .hdr nav.open { display: flex; animation: navIn 0.28s var(--ease); }
+  .hdr nav .ni > a { padding: 12px 10px; font-size: 1rem; }
+  .mob { display: inline-flex; margin-top: 8px; }
+  .dd { position: static; opacity: 1; visibility: visible; transform: none; border: 0; box-shadow: none; padding: 0 0 0 14px; }
+  .logo2 { flex: 1 1 auto; }
+  .logo2 .lname { overflow: hidden; text-overflow: ellipsis; font-size: 0.82rem; }
+}
+@media (max-width: 480px) { :root { --hh: 64px; } .logo2 .lname { font-size: 0.7rem; } }
+
+/* ── hero ── */
+.hero2 { padding: clamp(40px, 6vw, 84px) 0 clamp(44px, 6.5vw, 92px) !important; }
+.hgrid { gap: clamp(24px, 4vw, 56px); }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+.htext > * { animation: rise 0.8s var(--ease) both; }
+.htext > *:nth-child(2) { animation-delay: 0.08s; } .htext > *:nth-child(3) { animation-delay: 0.16s; }
+.htext > *:nth-child(4) { animation-delay: 0.24s; } .htext > *:nth-child(5) { animation-delay: 0.32s; }
+.hgrid > :last-child { animation: rise 0.9s 0.18s var(--ease) both; }
+.htext h1 { font-size: clamp(2rem, 4.6vw, 3.5rem); }
+/* booking form: fields never get squeezed */
+.g2, .g3 { display: grid; gap: 10px; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g3 { grid-template-columns: 1.15fr 1fr 0.75fr; }
+.g2 > *, .g3 > * { min-width: 0; }
+@media (max-width: 520px) { .g2 { grid-template-columns: 1fr; } .g3 { grid-template-columns: 1fr 1fr; } .g3 > :first-child { grid-column: 1 / -1; } }
+.site input, .site select, .site textarea { font-size: 16px; } /* no zoom-in on phones */
+
+/* ── cards, buttons, images ── */
+.site .btn { transition: transform 0.15s var(--ease), box-shadow 0.25s, filter 0.2s, background 0.2s; }
+.site .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14); }
+.site .btn:active { transform: translateY(0) scale(0.98); box-shadow: none; }
+@media (pointer: coarse) { .site .btn:not(.sm) { min-height: 46px; } .ni > a { min-height: 44px; } }
+.site .grid3 > .card, .site a.card, .site .pc { transition: transform 0.35s var(--ease), box-shadow 0.35s; }
+.site .grid3 > .card:hover, .site a.card:hover { transform: translateY(-5px); box-shadow: 0 16px 38px rgba(0, 0, 0, 0.12); }
+.site .card img, .site .pc img { transition: transform 0.6s var(--ease); }
+.site .grid3 > .card:hover img, .site .pc:hover img { transform: scale(1.04); }
+.site .card { overflow: clip; }
+.site table { display: block; overflow-x: auto; max-width: 100%; }
+.site :focus-visible { outline: 3px solid color-mix(in srgb, var(--a) 70%, #fff); outline-offset: 2px; border-radius: 6px; }
+
+/* ── scroll reveal (added by JS, so content is always visible without it) ── */
+.rv { opacity: 0; transform: translateY(26px); transition: opacity 0.75s var(--ease) var(--d, 0ms), transform 0.75s var(--ease) var(--d, 0ms); will-change: opacity, transform; }
+.rv.in { opacity: 1; transform: none; will-change: auto; }
+.pc.rv.in:hover { transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; } .htext > *, .hgrid > :last-child { animation: none; } }
+
+/* ── grids: tablet and phone ── */
+@media (max-width: 1024px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .site section { padding: 44px 0; }
+  .grid3, .g4 { grid-template-columns: 1fr; }
+  .cta .btn { flex: 1 1 100%; justify-content: center; text-align: center; }
+  .abar { padding: 8px 36px 8px 14px; font-size: 0.82rem; text-align: left; }
+}
+.foot { margin-top: 0; }

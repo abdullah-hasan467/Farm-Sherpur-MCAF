@@ -8,3 +8,5 @@ mahbuba-farm-netlify.zip
 
 
 # HAsan
+# API server secrets/accounts (keep private)
+data/api-secret.txt

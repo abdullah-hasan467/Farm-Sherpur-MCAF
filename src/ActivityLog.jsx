@@ -7,6 +7,9 @@ import Avatar from "./Avatar";
 import { AUTH_KEY, clearAuthLog, fmtDur } from "./activity";
 import { activityPdf, savePdf } from "./reportPdf";
 import { toast } from "./toast";
+import { apiOn } from "./env";
+import { http, ROLE_LABEL } from "./apiMode";
+import { useEffect } from "react";
 
 const LABEL = { login: "Login", logout: "Logout", failed: "Failed login" };
 const ymd = (t) => {
@@ -18,13 +21,23 @@ const tm = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", min
 
 export default function ActivityLog() {
   const { S } = useApp(),
-    rec = useLiveQuery(() => db.meta.get(AUTH_KEY), []),
-    users = useLiveQuery(() => db.users.toArray(), []) || [],
+    recL = useLiveQuery(() => db.meta.get(AUTH_KEY), []),
+    usersL = useLiveQuery(() => db.users.toArray(), []) || [],
+    [srv, setSrv] = useState(null),
+    loadSrv = () => http("GET", "/authlog").then(setSrv).catch(() => {}),
+    rec = apiOn ? { v: srv?.log || [] } : recL,
+    users = apiOn ? Object.entries(srv?.photos || {}).map(([u, photo]) => ({ u, photo })) : usersL,
     [u, setU] = useState(""),
     [k, setK] = useState(""),
     [from, setFrom] = useState(""),
     [to, setTo] = useState(""),
     [page, setPage] = useState(0);
+  useEffect(() => {
+    if (!apiOn) return;
+    loadSrv();
+    const t = setInterval(loadSrv, 15000);
+    return () => clearInterval(t);
+  }, []);
   const photo = useMemo(() => Object.fromEntries(users.map((x) => [x.u, x.photo])), [users]);
   // newest first, with session length on every logout
   const all = useMemo(() => {
@@ -77,7 +90,7 @@ export default function ActivityLog() {
             disabled={!all.length}
             onClick={async () => {
               if (confirm("Clear the whole login / logout report?")) {
-                await clearAuthLog();
+                apiOn ? (await http("DELETE", "/authlog"), await loadSrv()) : await clearAuthLog();
                 toast("Report cleared", "info");
               }
             }}
@@ -129,7 +142,7 @@ export default function ActivityLog() {
                     <b>{e.u || "—"}</b>
                   </span>
                 </td>
-                <td>{e.role === "super" ? "Super Admin" : e.role ? "Admin" : ""}</td>
+                <td>{ROLE_LABEL[e.role] || ""}</td>
                 <td>
                   <span className={"b " + (e.kind === "login" ? "g" : e.kind === "failed" ? "r" : "n")}>{e.label}</span>
                 </td>

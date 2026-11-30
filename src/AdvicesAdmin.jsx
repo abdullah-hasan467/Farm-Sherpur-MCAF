@@ -21,7 +21,7 @@ import {
   Send,
 } from "lucide-react";
 import { useApp } from "./ctx";
-import { isLocal } from "./env";
+import { isLocal, hostLocal } from "./env";
 import { newId } from "./io";
 import { today } from "./calc";
 import { mod } from "../shared/modules";
@@ -126,7 +126,7 @@ export function Editor({ init, onClose, onSaved }) {
     fresh = useRef([]),
     gone = useRef([]),
     first = useRef(JSON.stringify(init)),
-    up = isLocal, // real file uploads need the local file bridge
+    up = isLocal && hostLocal, // real file uploads need the local file bridge
     wasLive = !!init.live,
     set = (k, v) => setR((x) => ({ ...x, [k]: v })),
     setMedia = (fn) => setR((x) => ({ ...x, media: fn(x.media || []) })),

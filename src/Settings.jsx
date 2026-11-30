@@ -15,6 +15,8 @@ import { changePw, session, addAdmin, removeUser } from "./auth";
 import { useLiveQuery } from "dexie-react-hooks";
 import { uid } from "./db";
 import Avatar from "./Avatar";
+import TeamApi from "./TeamApi";
+import { apiOn } from "./env";
 import { shrinkSquare } from "./activity";
 const pick = (f) =>
   new Promise((res) => {
@@ -417,7 +419,7 @@ export function Settings() {
           </button>
         </div>
       </div>
-      {session()?.role === "super" && <Team />}
+      {session()?.role === "super" && (apiOn ? <TeamApi /> : <Team />)}
       <div className="card form">
         <h4>Animal Types & Breed Manager</h4>
         <p className="hint">

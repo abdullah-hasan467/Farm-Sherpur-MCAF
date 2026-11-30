@@ -1,3 +1,5 @@
+import { apiOn } from "./env";
+import { apiState, http } from "./apiMode";
 import * as XLSX from "xlsx";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -245,6 +247,8 @@ export async function backupJson() {
 export const restoreJson = (text) => restoreData(JSON.parse(text));
 export async function restoreData(d) {
   if (!d.tables) throw new Error("Not a farm backup file");
+  const was = apiState.applying;
+  if (apiOn) apiState.applying = true; // the whole backup is sent to the API in one go below
   for (const m of MODS) {
     await db[m.k].clear();
     if (d.tables[m.k]?.length) await db[m.k].bulkPut(d.tables[m.k]);
@@ -252,6 +256,8 @@ export async function restoreData(d) {
   await db.lists.clear();
   await db.lists.bulkPut(d.lists || []);
   await db.meta.put({ k: "settings", v: d.settings || {} });
+  apiState.applying = was;
+  if (apiOn) await http("POST", "/restore", d);
 }
 export const newId = (m) => (m.pre ? m.pre + uid("").slice(-6) : uid("R-"));
 

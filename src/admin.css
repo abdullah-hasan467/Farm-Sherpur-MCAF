@@ -310,3 +310,7 @@ kbd { font-family: inherit; font-weight: 600; font-size: 11px; line-height: 1; p
 .tb-btn, .avatar, .tb-me { flex: none; }
 .tb-l { min-width: 0; }
 @media (max-width: 900px) { .tb-hide-m { display: none; } .atb { gap: 8px; padding: 0 10px; } .tb-r { gap: 6px; } .tb-brand img { width: 36px; height: 36px; } }
+
+.cal-legend { gap: 6px 14px; align-items: center; }
+.cal-grp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cal-grp > b { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--m); margin-right: 2px; }

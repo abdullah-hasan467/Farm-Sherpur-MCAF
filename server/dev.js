@@ -4,6 +4,7 @@ import { createServer, loadEnv } from "vite";
 import fs from "node:fs";
 import path from "node:path";
 import { ownerKeyFrom, teamSecret } from "./app.js";
+import { createApi } from "./api.js";
 import {
   LIMITS,
   EXT,
@@ -133,6 +134,8 @@ br.get("/inbox", fwd("proposals", "GET"));
 br.post("/resolve", fwd("resolve", "POST"));
 br.put("/snapshot", fwd("snapshot", "POST"));
 app.use("/__farm", br);
+// the farm REST API (login, roles, records, settings, live updates) — see API.md
+app.use("/api", createApi({ dir: DIR, env }));
 const vite = await createServer({
   server: { middlewareMode: true, host: "localhost" },
   appType: "spa",
@@ -141,6 +144,6 @@ app.use(vite.middlewares);
 const port = +process.env.PORT || 5173;
 app.listen(port, "localhost", () =>
   console.log(
-    `\n  🐄 Farm system running\n  Public site : http://localhost:${port}\n  Admin       : http://localhost:${port}/#/admin\n  Live-site sync: ${live ? "ON (" + site + ")" : "off (put your Netlify address in data/site.json)"}\n`,
+    `\n  🐄 Farm system running\n  Public site : http://localhost:${port}\n  Admin       : http://localhost:${port}/#/admin\n  API         : http://localhost:${port}/api/docs\n  Live-site sync: ${live ? "ON (" + site + ")" : "off (put your Netlify address in data/site.json)"}\n`,
   ),
 );

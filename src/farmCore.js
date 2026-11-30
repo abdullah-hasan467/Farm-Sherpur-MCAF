@@ -34,11 +34,22 @@ export function planner(D) {
         H.timeline.some(
           (e) => e.type === "Pregnancy Confirmed" && e.date >= (last?.date || ""),
         );
-    if (pending) {
+    const markedPreg = H.stats.pregnant || a.breeding === "Pregnant" || H.g?.status === "Pregnant";
+    if (!pending && markedPreg && (H.stats.expected || H.c?.expCalve || H.g?.expected)) {
+      // marked Pregnant (e.g. a cow) with an expected date but no matching mating record
+      out.pregnant++;
+      const exp = H.stats.expected || H.c?.expCalve || H.g?.expected;
+      out.due.push({
+        ...base,
+        date: exp,
+        days: diff(t, exp),
+        note: `marked Pregnant${H.c?.mating || H.g?.mating ? " · mated " + (H.c?.mating || H.g?.mating) : ""}`,
+      });
+    } else if (pending) {
       out.pregnant++;
       const exp =
+        (H.stats.pregnant ? H.stats.expected : "") ||
         (H.g && H.g.expected && !H.g.actual ? H.g.expected : "") ||
-        (H.c && H.c.expCalve && !H.c.calved ? H.c.expCalve : "") ||
         addDays(last.date, gestOf(a.type));
       out.due.push({
         ...base,
@@ -94,34 +105,64 @@ export function planner(D) {
 }
 
 // ───────────────────────── calendar ─────────────────────────
-// kinds: birth, check, wean, vacc, follow, task
+// every kind of event shown on the farm calendar
 export const KINDS = {
-  birth: { label: "Expected birth", color: "#d9488f" },
-  check: { label: "Pregnancy check", color: "#7c5cd6" },
-  wean: { label: "Weaning", color: "#0f9b8e" },
-  vacc: { label: "Vaccination due", color: "#e08a00" },
-  follow: { label: "Treatment follow-up", color: "#d93f3f" },
-  task: { label: "Task", color: "#1f6b43" },
+  birth: { label: "Expected birth / calving", color: "#d9488f", g: "Breeding" },
+  check: { label: "Pregnancy check", color: "#7c5cd6", g: "Breeding" },
+  rebreed: { label: "Ready to re-breed", color: "#1f9d63", g: "Breeding" },
+  wean: { label: "Weaning", color: "#0f9b8e", g: "Breeding" },
+  mating: { label: "Mating / insemination", color: "#b5479c", g: "Breeding" },
+  calving: { label: "Kidding / calving", color: "#2fa84f", g: "Breeding" },
+  miscarriage: { label: "Miscarriage", color: "#a61e1e", g: "Breeding" },
+  vacc: { label: "Vaccination due", color: "#e08a00", g: "Health" },
+  vaccgiven: { label: "Vaccination given", color: "#c2a000", g: "Health" },
+  follow: { label: "Treatment follow-up", color: "#d93f3f", g: "Health" },
+  treatment: { label: "Treatment", color: "#e5635a", g: "Health" },
+  task: { label: "Task", color: "#2f7de1", g: "Work" },
+  reminder: { label: "Reminder / alert", color: "#e41e3f", g: "Work" },
+  sale: { label: "Sale", color: "#7c5cd6", g: "Money" },
+  purchase: { label: "Animal bought", color: "#8a6d3b", g: "Money" },
+  due: { label: "Payment pending", color: "#c0392b", g: "Money" },
+  invest: { label: "Investment", color: "#5a6bd6", g: "Money" },
+  order: { label: "Customer order", color: "#d9488f", g: "Customers" },
+  inquiry: { label: "Inquiry", color: "#0f9b8e", g: "Customers" },
 };
-export function calendarEvents(D, plan = planner(D)) {
+export function calendarEvents(D, plan = planner(D), reminders = []) {
   const E = [],
     add = (kind, date, title, sub = "", to = "") =>
       date && E.push({ kind, date, title, sub, to });
-  for (const r of plan.due)
-    add("birth", r.date, `${r.tag} — expected birth`, r.note, "/admin/history/" + encodeURIComponent(r.tag));
-  for (const r of plan.check)
-    add("check", r.date, `${r.tag} — pregnancy check`, r.note, "/admin/history/" + encodeURIComponent(r.tag));
-  for (const r of plan.wean)
-    add("wean", r.date, `${r.tag} — weaning`, r.note, "/admin/history/" + encodeURIComponent(r.tag));
+  const hist = (tag) => "/admin/history/" + encodeURIComponent(tag);
+  for (const r of plan.due) add("birth", r.date, `${r.tag} — expected ${gestOf(r.type) > 200 ? "calving" : "birth"}`, r.note, hist(r.tag));
+  for (const r of plan.check) add("check", r.date, `${r.tag} — pregnancy check`, r.note, hist(r.tag));
+  for (const r of plan.rebreed) add("rebreed", addDays(r.date, 60), `${r.tag} — ready to re-breed`, r.note, hist(r.tag));
+  for (const r of plan.wean) add("wean", r.date, `${r.tag} — weaning`, r.note, hist(r.tag));
+  // what already happened, taken from each animal's history
+  for (const a of allAnimals(D)) {
+    const H = buildHistory(a, D),
+      id = a.tag || a.id;
+    for (const e of H.timeline) {
+      const t = { Mating: "mating", "Kidding / Calving": "calving", Miscarriage: "miscarriage", Treatment: "treatment", Vaccination: "vaccgiven", Sale: "sale", Purchase: "purchase" }[e.type];
+      if (t && e.date && !(e.type === "Mating" && e.role === "sire"))
+        add(t, e.date, `${id} — ${KINDS[t].label.toLowerCase()}`, [e.partner && "with " + e.partner, e.details].filter(Boolean).join(" · "), hist(id));
+    }
+  }
   for (const v of D.vaccination || [])
-    if (v.next)
-      add("vacc", v.next, `${v.tag || v.animalId} — ${v.vaccine || "vaccination"}`, v.status || "", "/admin/m/vaccination");
+    if (v.next) add("vacc", v.next, `${v.tag || v.animalId} — ${v.vaccine || "vaccination"} due`, v.status || "", "/admin/m/vaccination");
   for (const h of D.health || [])
     if (h.follow && !["Healthy", "Recovered"].includes(h.status))
       add("follow", h.follow, `${h.tag || h.animalId} — follow-up`, h.problem || h.diag || "", "/admin/m/health");
   for (const k of D.tasks || [])
     if (k.due && !["Done", "Cancelled"].includes(k.status))
       add("task", k.due, k.title || "Task", [k.priority, k.assignee].filter(Boolean).join(" · "), "/admin/m/tasks");
+  for (const o of D.orders || []) add("order", o.date, `Order — ${o.name || ""}`, [o.product, o.qty && o.qty + " " + (o.unit || ""), o.status].filter(Boolean).join(" · "), "/admin/m/orders");
+  for (const q of D.inquiries || []) add("inquiry", q.date, `Inquiry — ${q.name || ""}`, q.msg || "", "/admin/m/inquiries");
+  for (const i of D.investments || []) add("invest", i.date, `Investment — ${i.who || ""}`, `${i.amount || ""} ${i.purpose || ""}`.trim(), "/admin/m/investments");
+  for (const s of D.sales || []) if (num(s.due) > 0 && s.date) add("due", s.date, `Customer owes — ${s.customer || ""}`, `due ${s.due}`, "/admin/m/sales");
+  for (const p of D.purchases || []) if (num(p.due) > 0 && p.date) add("due", p.date, `Owed to supplier — ${p.supplier || ""}`, `due ${p.due}`, "/admin/m/purchases");
+  for (const x of D.expenses || []) if (num(x.due) > 0 && x.date) add("due", x.date, `Expense unpaid — ${x.supplier || x.desc || ""}`, `due ${x.due}`, "/admin/m/expenses");
+  // alerts shown in Notifications (low stock, overdue vaccines…) appear on today's date
+  const t0 = today();
+  for (const r of reminders) add("reminder", t0, r[1], r[2], "/admin/notifications");
   return E.sort((a, b) => a.date.localeCompare(b.date));
 }
 

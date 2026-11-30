@@ -168,9 +168,14 @@ export const DERIVE = {
       ms = ((c.milk || {})[id] || (c.milk || {})[r.tag] || []).map(
         (x) => num(x.am) + num(x.pm),
       );
+    const ex = r.expCalve || (r.mating ? addDays(r.mating, 283) : ""),
+      done = r.calved && (!r.mating || r.calved >= r.mating);
     return {
       ...r,
       ...animalExtra(r, c),
+      expCalve: ex,
+      pdays: r.mating ? diff(r.mating, done ? r.calved : today()) : "",
+      remain: ex ? (done ? "Delivered" : Math.max(diff(today(), ex), 0)) : "",
       avgMilk: ms.length
         ? (ms.reduce((a, b) => a + b, 0) / ms.length).toFixed(2)
         : "",

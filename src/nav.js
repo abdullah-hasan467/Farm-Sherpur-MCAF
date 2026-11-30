@@ -64,7 +64,7 @@ export const MOD_ICON = {
 const M = (k) => ({ to: "/admin/m/" + k, label: mod(k).label, icon: MOD_ICON[k], k });
 
 // remote = the hosted team portal (edits are sent for approval), otherwise the local admin
-export const navFor = (remote) => [
+const ALL = (remote) => [
   {
     title: "Overview",
     color: "#2f7de1",
@@ -122,13 +122,13 @@ export const navFor = (remote) => [
     items: remote
       ? [
           { to: "/admin/review", label: "Review & send", icon: Send, badge: "d" },
-          { to: "/admin/activity", label: "Login / Logout Report", icon: UserCheck },
-          { to: "/admin/data", label: "Data & Backup", icon: Database },
+          { to: "/admin/activity", label: "Login / Logout Report", icon: UserCheck, need: "super" },
+          { to: "/admin/data", label: "Data & Backup", icon: Database, need: "super" },
         ]
       : [
-          { to: "/admin/settings", label: "Settings & Images", icon: Settings },
-          { to: "/admin/activity", label: "Login / Logout Report", icon: UserCheck },
-          { to: "/admin/data", label: "Data & Backup", icon: Database },
+          { to: "/admin/settings", label: "Settings & Images", icon: Settings, need: "super" },
+          { to: "/admin/activity", label: "Login / Logout Report", icon: UserCheck, need: "super" },
+          { to: "/admin/data", label: "Data & Backup", icon: Database, need: "super" },
         ],
   },
 ];
@@ -147,3 +147,7 @@ export const QUICK = [
   ["tasks", "Task"],
 ].map(([k, label]) => ({ k, label, icon: MOD_ICON[k], to: `/admin/m/${k}?new=1` }));
 export { FileBarChart };
+
+// menu for one role: pages marked need:"super" are hidden from Admin and User accounts
+export const navFor = (remote, role = "super") =>
+  ALL(remote).map((s) => ({ ...s, items: s.items.filter((x) => !x.need || x.need === role) })).filter((s) => s.items.length);

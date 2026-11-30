@@ -121,6 +121,11 @@ export function buildHistory(a, D) {
         missing: true,
       });
   }
+  if (c?.mating)
+    add("Mating", c.mating, {
+      partner: c.bull,
+      details: `Expected calving ${c.expCalve || addDays(c.mating, 283)}`,
+    });
   if (c?.calved)
     add(KIDDING, c.calved, {
       details: c.lact ? `Calving — lactation ${c.lact}` : "Calving",
@@ -301,12 +306,18 @@ export function buildHistory(a, D) {
     };
   });
   const milk = (D.milk || []).filter((m) => hit(k, m.tag, m.animalId)),
+    cDone = c && c.calved && (!c.mating || c.calved >= c.mating),
+    pr = g
+      ? { m: g.mating, done: g.actual, st: g.status, ex: g.expected, pd: g.pdays, rm: g.remain }
+      : c
+        ? { m: c.mating, done: cDone, st: c.breeding, ex: c.expCalve, pd: c.pdays, rm: c.remain }
+        : null,
     preg =
-      g &&
-      g.mating &&
-      !g.actual &&
-      g.status !== "Miscarriage" &&
-      (g.status === "Pregnant" || a.breeding === "Pregnant");
+      pr &&
+      (pr.m || pr.ex) &&
+      !pr.done &&
+      pr.st !== "Miscarriage" &&
+      (pr.st === "Pregnant" || a.breeding === "Pregnant" || (c && c.breeding === "Pregnant"));
   const treatCost = sum(treat, (e) => e.cost),
     vaccCost = sum(vacc, (e) => e.cost);
   const stats = {
@@ -337,9 +348,9 @@ export function buildHistory(a, D) {
           )
         : "",
     pregnant: !!preg,
-    expected: preg ? g.expected : "",
-    daysPregnant: preg ? g.pdays : "",
-    daysRemaining: preg ? g.remain : "",
+    expected: preg ? pr.ex : "",
+    daysPregnant: preg ? pr.pd : "",
+    daysRemaining: preg ? pr.rm : "",
   };
   return {
     a,
@@ -416,6 +427,11 @@ const REPEAT = {
     ],
   ],
   cattle: [
+    [
+      "mating",
+      "Mating",
+      (r) => ({ partner: r.bull, details: "Mating (saved when the record was edited)" }),
+    ],
     [
       "calved",
       KIDDING,

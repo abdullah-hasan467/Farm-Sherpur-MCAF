@@ -36,7 +36,8 @@ import {
 
 import { publicData, db, uid } from "./db";
 import { today } from "./calc";
-import { isLocal } from "./env";
+import { isLocal, apiOn } from "./env";
+import { fetchPublic } from "./apiMode";
 import { toggleTheme } from "./ctx";
 import { useInbox } from "./Inbox";
 import { AdvicesPage, AdviceDetail } from "./Advices";
@@ -89,6 +90,11 @@ const pic = (it) => {
 const cut = (s, n = 110) => (s && s.length > n ? s.slice(0, n) + "…" : s || "");
 
 async function submit(form, data) {
+  if (apiOn) {
+    const r = await fetch("/api/public/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ form, data }) });
+    if (!r.ok) throw new Error("send");
+    return (await r.json()).id;
+  }
   if (isLocal) {
     const id = uid(form === "orders" ? "ORD-" : "Q-");
 
@@ -288,12 +294,10 @@ function OrderForm({ items, compact }) {
           ? "Checkout — delivery details"
           : "Book an animal or request meat & milk"}
       </h3>
-       {" "}
       <div className="g2">
         <input placeholder="Your name *" required {...i("name")} />
         <input placeholder="Phone *" required {...i("phone")} />
       </div>
-       {" "}
       {!items && (
         <>
           <div className="g3">
@@ -323,7 +327,6 @@ function OrderForm({ items, compact }) {
               ))}
             </select>
           </div>
-           {" "}
           <input
             type="number"
             min="0"
@@ -332,19 +335,16 @@ function OrderForm({ items, compact }) {
           />
         </>
       )}
-       {" "}
       {items && (
         <p className="sm">
           Order total:{" "}
           <b>{total ? d.cur + total.toLocaleString() : "to be confirmed"}</b>
         </p>
       )}
-       {" "}
       <select {...i("delivery")}>
         <option>Courier</option>
         <option>Pickup from farm</option>
       </select>
-       {" "}
       {f.delivery === "Courier" && (
         <textarea
           rows={2}
@@ -353,13 +353,12 @@ function OrderForm({ items, compact }) {
           {...i("address")}
         />
       )}
-       {" "}
       <textarea
         rows={2}
         placeholder="Extra information (cut type, date needed, special request)"
         {...i("notes")}
       />
-      <input style={{ display: "none" }} tabIndex={-1} {...i("website")} /> {" "}
+      <input style={{ display: "none" }} tabIndex={-1} {...i("website")} />
       {st?.err && (
         <small className="err">
           Could not send. Please try again or call us.
@@ -411,7 +410,6 @@ function Showcase({ animals, grid }) {
         />
         <span className="tagb">{a.tag}</span>
       </div>
-       {" "}
       <div className="ainfo">
         <b>
           {a.type} · {a.breed}
@@ -446,7 +444,6 @@ function Showcase({ animals, grid }) {
             </button>
           ))}
       </div>
-       {" "}
       {list.length ? (
         <div className={run ? "marq" : ""}>
           <div
@@ -459,7 +456,6 @@ function Showcase({ animals, grid }) {
       ) : (
         <p className="empty">No animals match this filter.</p>
       )}
-       {" "}
       {box && (
         <Lightbox
           img={box.photos[pi] || animalImg(box.type)}
@@ -762,7 +758,6 @@ function Hero() {
               <MapPin size={15} /> {d.farm.location}
             </span>
           )}
-           {" "}
           <div className="cta">
             <Link className="btn big gold" to="/livestock">
               Explore Our Farm
@@ -1071,7 +1066,6 @@ function Detail({ kind, base }) {
           </div>
         </div>
       </div>
-       {" "}
       {all.length > 1 && (
         <>
           <Head t="Related" />
@@ -1287,7 +1281,6 @@ function Contact() {
             />
           )}
         </div>
-         {" "}
         <form
           className="card bform"
           onSubmit={async (e) => {
@@ -1335,9 +1328,19 @@ function Layout() {
   }, [loc.pathname]);
 
   useEffect(() => {
-    const f = () => setTop(scrollY > 500);
-    addEventListener("scroll", f);
-    return () => removeEventListener("scroll", f);
+    const h = document.documentElement,
+      f = () => {
+        setTop(scrollY > 500);
+        h.classList.toggle("scrolled", scrollY > 24);
+        const m = h.scrollHeight - innerHeight;
+        h.style.setProperty("--sp", m > 0 ? Math.min(1, scrollY / m).toFixed(3) : 0);
+      };
+    f();
+    addEventListener("scroll", f, { passive: true });
+    return () => {
+      removeEventListener("scroll", f);
+      h.classList.remove("scrolled");
+    };
   }, []);
 
   useEffect(() => {
@@ -1350,11 +1353,19 @@ function Layout() {
         ),
       { threshold: 0.1 },
     );
-    const t = setTimeout(
-      () =>
-        document.querySelectorAll(".rv:not(.in)").forEach((n) => io.observe(n)),
-      60,
-    );
+    const t = setTimeout(() => {
+      // every card / heading / image block below the hero fades up as it scrolls into view (staggered)
+      document
+        .querySelectorAll(
+          ".site main section:not(.hero2) :is(h2, .sub, .eyebrow, .card, .pc, .grid3 > *, .g4 > *, .two > *, .stat, .tm, figure, .gal > *, .foot2 > *)",
+        )
+        .forEach((n, i) => {
+          if (n.classList.contains("rv") || n.classList.contains("in") || n.closest(".rv")) return;
+          n.classList.add("rv");
+          n.style.setProperty("--d", (i % 6) * 70 + "ms");
+        });
+      document.querySelectorAll(".rv:not(.in)").forEach((n) => io.observe(n));
+    }, 60);
     return () => {
       clearTimeout(t);
       io.disconnect();
@@ -1390,7 +1401,7 @@ function Layout() {
 
   return (
     <div className="site">
-      <Bar items={d.announcements || []} /> {" "}
+      <Bar items={d.announcements || []} />
       {ct && (
         <div className="topbar">
           <div className="wrap">
@@ -1407,7 +1418,6 @@ function Layout() {
           </div>
         </div>
       )}
-       {" "}
       <header className="hdr">
         <div className="wrap hrow">
           <Link to="/" className="logo2">
@@ -1442,7 +1452,6 @@ function Layout() {
             <button onClick={toggleTheme} aria-label="Day / night">
               {dark ? <Sun size={17} /> : <Moon size={17} />}
             </button>
-               {" "}
             <Link to="/cart" className="cartb" aria-label="Cart">
               <ShoppingCart size={18} />
               {cart.count > 0 && <em>{cart.count}</em>}
@@ -1464,11 +1473,9 @@ function Layout() {
           </div>
         </div>
       </header>
-       {" "}
       <main>
         <Outlet />
       </main>
-       {" "}
       <footer className="foot">
         <div className="wrap fgrid">
           <div>
@@ -1527,12 +1534,10 @@ function Layout() {
         <div className="fbot">
           © {new Date().getFullYear()} {d.farm.name}{" "}
           <>
-            {" "}
             · <Link to="/admin">{isLocal ? "Admin" : "Admin login"}</Link>
           </>
         </div>
       </footer>
-       {" "}
       {top && (
         <button
           className="totop"
@@ -1557,7 +1562,7 @@ export default function Public() {
     });
 
   useEffect(() => {
-    (isLocal ? publicData() : fetch("./public-data.json").then((r) => r.json()))
+    (apiOn ? fetchPublic() : isLocal ? publicData() : fetch("./public-data.json").then((r) => r.json()))
       .then(setD)
       .catch(() =>
         setD({ farm: { name: "Mahbuba Cattle & Agro Farm" }, content: [] }),
@@ -1603,7 +1608,6 @@ export default function Public() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
-           {" "}
           <Route
             path="about"
             element={
@@ -1633,7 +1637,6 @@ export default function Public() {
               </Page>
             }
           />
-           {" "}
           <Route
             path="services"
             element={
@@ -1646,7 +1649,6 @@ export default function Public() {
             path="service/:id"
             element={<Detail kind="service" base="service" />}
           />
-           {" "}
           <Route
             path="team"
             element={
@@ -1656,7 +1658,6 @@ export default function Public() {
             }
           />
           <Route path="team/:id" element={<Detail kind="team" base="team" />} />
-           {" "}
           <Route
             path="livestock"
             element={
@@ -1676,7 +1677,6 @@ export default function Public() {
             element={<Detail kind="product" base="product" />}
           />
           <Route path="cart" element={<Cart />} />
-           {" "}
           <Route
             path="projects"
             element={
@@ -1693,7 +1693,6 @@ export default function Public() {
             path="project/:id"
             element={<Detail kind="project" base="project" />}
           />
-           {" "}
           <Route
             path="blog"
             element={

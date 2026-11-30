@@ -45,3 +45,10 @@ New files: `src/ActivityLog.jsx`, `src/activity.js`, `src/Avatar.jsx`.
 * Breeding & Reproduction → Goat/Cattle mating date, buck, pregnancy status, kidding/calving; a mating typed on a goat adds a Breeding record.
 * Values that get replaced stay in the Animal History Log, and everything feeds History, Planner, Calendar, Today panel, reports and the public site as before.
 New files: `src/PageSettings.jsx`, `src/syncRules.js`, `src/uiBus.js`.
+
+## Update 4 — API-based system, roles, cattle pregnancy, full calendar, public site polish
+* **API (see API.md):** login, roles, every record, lists, settings, accounts, login report, public website data and live updates all go through the REST API. `npm run dev` or `npm start`.
+* **Roles:** Super Admin / Admin / User; only a Super Admin can change settings, lists, backup and accounts (Settings → Admins or ⚙ → Admins). Server-enforced.
+* **Cattle pregnancy:** cattle now have Insemination/Mating Date and Bull/Semen ID; expected calving (283 days), pregnancy days and days remaining are calculated; cows show in Breeding Planner, History, Calendar and reminders. Mating, calving and status stay in sync with Breeding & Reproduction.
+* **Calendar shows everything:** expected births/calvings, pregnancy checks, re-breeding, weaning, matings, kidding/calving, miscarriages, vaccinations (due and given), treatments and follow-ups, tasks, reminders/alerts, sales, payments pending, animals bought, investments, orders, inquiries — with filter chips by group.
+* **Public website:** fixed the 22px side padding and the gap under the announcement bar, header no longer overflows (menu folds into ☰ below 1240px), consistent container/spacing, form fields no longer squeezed, scroll-reveal and hero entrance animations, scroll-progress line, hover lifts, phone/tablet/laptop/large-monitor rules. Respects “reduce motion”.

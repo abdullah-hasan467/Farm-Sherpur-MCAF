@@ -15,6 +15,7 @@ import {
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "./toast";
 import { openSettings } from "./uiBus";
+import { roleNow } from "./apiMode";
 import { useApp } from "./ctx";
 import { DERIVE, num, allAnimals, today, checkRec } from "./calc";
 import { bn } from "../shared/bn";
@@ -490,7 +491,7 @@ export default function Crud({ mod }) {
           {mod.label} <small>({all.length})</small>
         </h2>
         <span className="row tools">
-          <button className="btn ghost" onClick={() => openSettings("lists")} title="Fonts, text size, dropdown lists and team for this page">
+          <button className="btn ghost" style={roleNow() === "super" ? undefined : { display: "none" }} onClick={() => openSettings("lists")} title="Fonts, text size, dropdown lists and team for this page">
             <Settings2 size={15} /> Page settings
           </button>
           {!isA && (
@@ -640,7 +641,7 @@ export default function Crud({ mod }) {
                       </button>
                     )}
                     {!r._ro && (
-                      <button className="ic" onClick={() => del(r)}>
+                      <button className="ic" style={roleNow() === "user" ? { display: "none" } : undefined} onClick={() => del(r)}>
                         <Trash2 size={15} />
                       </button>
                     )}

@@ -8,6 +8,9 @@ import { session } from "./auth";
 import { LISTS, MODS, mod } from "../shared/modules";
 import { ListManager } from "./Crud";
 import { Team } from "./Settings";
+import TeamApi from "./TeamApi";
+import { apiOn } from "./env";
+import { roleNow } from "./apiMode";
 
 
 const LIVESTOCK = ["animalType", "breed", "gender", "shed", "pen", "health", "breeding", "vaccine", "medicine"];
@@ -31,7 +34,7 @@ export default function PageSettings() {
     [open, setOpen] = useState(false),
     [tab, setTab] = useState("lists"),
     ctx = useMemo(() => listsFor(loc.pathname), [loc.pathname]),
-    isSuper = !remote && session()?.role === "super",
+    isSuper = roleNow() === "super",
     label = (k) => LISTS.find((l) => l[0] === k)?.[1] || k;
   useEffect(() => {
     const f = (e) => {
@@ -74,7 +77,8 @@ export default function PageSettings() {
           <Tab id="more" icon={Wrench}>More</Tab>
         </div>
         <div className="ps-body">
-          {tab === "lists" && (
+          {!isSuper && <p className="hint">Only a Super Admin can change settings, dropdown lists and accounts.</p>}
+          {isSuper && tab === "lists" && (
             <>
               <p className="hint">Add or delete the choices that appear in the dropdowns of {ctx.title}. Records that already use a deleted choice keep their value.</p>
               {!api.setList ? (
@@ -86,7 +90,7 @@ export default function PageSettings() {
               )}
             </>
           )}
-          {tab === "display" &&
+          {isSuper && tab === "display" &&
             (remote ? (
               <p className="hint">Fonts and colours are set on the main computer (Settings → Farm identity).</p>
             ) : (
@@ -128,7 +132,7 @@ export default function PageSettings() {
                 <p className="hint wide">Changes apply immediately to the whole admin and the public website.</p>
               </div>
             ))}
-          {tab === "team" && (isSuper ? <Team /> : <p className="hint">Only the Super Admin can add or delete administrators.</p>)}
+          {tab === "team" && (isSuper ? apiOn ? <TeamApi /> : <Team /> : <p className="hint">Only the Super Admin can add or delete administrators.</p>)}
           {tab === "more" && (
             <div className="ps-links">
               {!remote && <Link to="/admin/settings" className="btn ghost">Full Settings & Images</Link>}

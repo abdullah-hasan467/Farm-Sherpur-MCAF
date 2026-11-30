@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useApp } from "./ctx";
 import { today } from "./calc";
 import { calendarEvents, monthGrid, KINDS } from "./farmCore";
+import { useReminders } from "./Pages";
 
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -16,7 +17,9 @@ export default function FarmCalendar() {
     [ym, setYm] = useState([+t.slice(0, 4), +t.slice(5, 7) - 1]),
     [sel, setSel] = useState(t),
     [off, setOff] = useState({}),
-    all = useMemo(() => calendarEvents(D), [D]),
+    rem = useReminders(),
+    remKey = JSON.stringify(rem),
+    all = useMemo(() => calendarEvents(D, undefined, rem), [D, remKey]),
     ev = all.filter((e) => !off[e.kind]),
     by = useMemo(() => {
       const o = {};
@@ -56,11 +59,20 @@ export default function FarmCalendar() {
         </div>
       </div>
       <div className="cal-legend">
-        {Object.entries(KINDS).map(([k, v]) => (
-          <button key={k} className={"cal-chip" + (off[k] ? " off" : "")} onClick={() => setOff({ ...off, [k]: !off[k] })}>
-            <i style={{ background: v.color }} /> {v.label}
-          </button>
+        {[...new Set(Object.values(KINDS).map((v) => v.g))].map((g) => (
+          <span key={g} className="cal-grp">
+            <b>{g}</b>
+            {Object.entries(KINDS)
+              .filter(([, v]) => v.g === g)
+              .map(([k, v]) => (
+                <button key={k} className={"cal-chip" + (off[k] ? " off" : "")} onClick={() => setOff({ ...off, [k]: !off[k] })} title={`${all.filter((e) => e.kind === k).length} events`}>
+                  <i style={{ background: v.color }} /> {v.label}
+                </button>
+              ))}
+          </span>
         ))}
+        <button className="cal-chip" onClick={() => setOff(Object.fromEntries(Object.keys(KINDS).map((k) => [k, false])))}>Show all</button>
+        <button className="cal-chip" onClick={() => setOff(Object.fromEntries(Object.keys(KINDS).map((k) => [k, true])))}>Hide all</button>
       </div>
       <div className="cal-wrap">
         <div className="card cal">
@@ -132,7 +144,7 @@ export default function FarmCalendar() {
         </div>
       </div>
       <p className="hint">
-        Shows expected births, pregnancy checks, weaning, vaccinations due, treatment follow-ups and tasks — all taken from your records automatically.
+        Shows everything from your records automatically: expected births and calvings (goats and cows), pregnancy checks, matings, kidding / calving, miscarriages, vaccinations, treatments and follow-ups, tasks, reminders and alerts, sales, payments pending, orders and inquiries. Click a day to see the details.
       </p>
     </div>
   );

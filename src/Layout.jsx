@@ -26,6 +26,7 @@ import {
 import Avatar from "./Avatar";
 import { useApp, toggleTheme } from "./ctx";
 import { navFor, QUICK } from "./nav";
+import { roleNow, ROLE_LABEL } from "./apiMode";
 import { openPalette } from "./Palette";
 import { openSettings } from "./uiBus";
 
@@ -151,7 +152,7 @@ export function Topbar({ S, logo, photo, wide, onWide, remote, user, role, remin
             </div>
           )}
         </div>
-        <button className="tb-btn" aria-label="Settings" title="Settings for this page" onClick={() => openSettings("lists")}>
+        <button className="tb-btn" style={roleNow() === "super" ? undefined : { display: "none" }} aria-label="Settings" title="Settings for this page" onClick={() => openSettings("lists")}>
           <GearIcon size={18} />
         </button>
         <button
@@ -176,7 +177,7 @@ export function Topbar({ S, logo, photo, wide, onWide, remote, user, role, remin
                 <Avatar name={user || S.name} photo={photo} big />
                 <div>
                   <b>{user || "Administrator"}</b>
-                  <small>{role === "super" ? "Super Admin" : remote ? "Admin" : "Administrator"}</small>
+                  <small>{ROLE_LABEL[role] || "Administrator"}</small>
                 </div>
               </div>
               <div className={"dd-sync " + sync}>
@@ -188,17 +189,21 @@ export function Topbar({ S, logo, photo, wide, onWide, remote, user, role, remin
                       ? "Saving…"
                       : "⚠ Not saving to files (run npm run dev)"}
               </div>
-              {!remote && (
+              {!remote && role === "super" && (
                 <Link to="/admin/settings" className="dd-i">
                   <span className="ic-bub"><Gear size={15} /></span> Settings & Images
                 </Link>
               )}
-              <Link to="/admin/activity" className="dd-i">
-                <span className="ic-bub"><UserCheck size={15} /></span> Login / Logout Report
-              </Link>
-              <Link to="/admin/data" className="dd-i">
-                <span className="ic-bub"><Database size={15} /></span> Data & Backup
-              </Link>
+              {role === "super" && (
+                <>
+                  <Link to="/admin/activity" className="dd-i">
+                    <span className="ic-bub"><UserCheck size={15} /></span> Login / Logout Report
+                  </Link>
+                  <Link to="/admin/data" className="dd-i">
+                    <span className="ic-bub"><Database size={15} /></span> Data & Backup
+                  </Link>
+                </>
+              )}
               <Link to="/" className="dd-i">
                 <span className="ic-bub"><Globe size={15} /></span> View public site
               </Link>
@@ -215,7 +220,7 @@ export function Topbar({ S, logo, photo, wide, onWide, remote, user, role, remin
 
 export function Sidebar({ remote, open, setOpen, badges, drawer, close }) {
   const loc = useLocation(),
-    nav = navFor(remote);
+    nav = navFor(remote, roleNow());
   // a section opens by itself when you are on one of its pages; manual open/close is remembered
   useEffect(() => {
     const g = nav.find((s) => s.items.some((x) => (x.end ? loc.pathname === x.to : loc.pathname.startsWith(x.to) && x.to !== "/admin")));

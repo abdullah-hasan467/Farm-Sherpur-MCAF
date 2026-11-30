@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { Routes, Route, Link, Navigate, useParams, useLocation } from "react-router-dom";
 import { ensureSeed, login, resetPw, session, logout } from "./auth";
 import { AppProvider, useApp } from "./ctx";
-import { isLocal } from "./env";
+import { isLocal, apiOn } from "./env";
+import { apiLogin, apiLogout, useApiUser, roleNow, ROLE_LABEL } from "./apiMode";
 import { mod } from "../shared/modules";
 import Crud from "./Crud";
 import { Dashboard, Reminders, Finance, useReminders } from "./Pages";
@@ -34,7 +35,7 @@ function Login({ done }) {
     [ok, setOk] = useState(""),
     [busy, setBusy] = useState(false);
   useEffect(() => {
-    isLocal && ensureSeed();
+    isLocal && !apiOn && ensureSeed();
   }, []);
   const go = async (e) => {
     e.preventDefault();
@@ -42,7 +43,14 @@ function Login({ done }) {
     setOk("");
     setBusy(true);
     try {
-      if (!isLocal) {
+      if (apiOn) {
+        try {
+          await apiLogin(u, p);
+          done();
+        } catch (e) {
+          setErr(e.message || "Invalid username or password");
+        }
+      } else if (!isLocal) {
         try {
           const r = await unlock(u, p);
           sessionStorage.studioK = r.K;
@@ -136,7 +144,7 @@ function Login({ done }) {
               ? "Reset password"
               : "Sign in"}
         </button>
-        {isLocal ? (
+        {isLocal && !apiOn ? (
           <a
             href="#/admin"
             onClick={(e) => {
@@ -154,6 +162,12 @@ function Login({ done }) {
     </div>
   );
 }
+const NoAccess = () => (
+  <div className="card">
+    <h3>Super Admin only</h3>
+    <p className="hint">Your account cannot open this page. Ask a Super Admin if you need a change.</p>
+  </div>
+);
 const ModPage = () => {
   const { k } = useParams();
   const m = mod(k);
@@ -162,7 +176,7 @@ const ModPage = () => {
 };
 function Shell({ out }) {
   const { S, remote, drafts } = useApp(),
-    sup = isLocal && session()?.role === "super",
+    sup = isLocal && !apiOn && session()?.role === "super",
     rem = useReminders(),
     loc = useLocation(),
     [open, setOpenRaw] = useState(() => {
@@ -201,7 +215,11 @@ function Shell({ out }) {
   const nd = Object.keys(drafts || {}).length,
     user = remote ? sessionStorage.studioU : session()?.u,
     role = remote ? sessionStorage.studioR : session()?.role,
-    me = useLiveQuery(() => (user ? db.users.get(user) : undefined), [user]);
+    meLocal = useLiveQuery(() => (user ? db.users.get(user) : undefined), [user]),
+    meApi = useApiUser(),
+    me = apiOn ? meApi : meLocal,
+    isSuper = role === "super",
+    only = (el) => (isSuper ? el : <NoAccess />);
   return (
     <div className="shell app">
       {show && (
@@ -252,7 +270,7 @@ function Shell({ out }) {
               <Route index element={<Dashboard />} />
               <Route path="notifications" element={<Reminders />} />
               <Route path="finance" element={<Finance />} />
-              <Route path="activity" element={<ActivityLog />} />
+              <Route path="activity" element={only(<ActivityLog />)} />
               <Route path="calendar" element={<FarmCalendar />} />
               <Route path="planner" element={<Planner />} />
               <Route path="history" element={<HistoryPage />} />
@@ -263,12 +281,12 @@ function Shell({ out }) {
                 <>
                   <Route path="site" element={<SitePage />} />
                   <Route path="review" element={<Review />} />
-                  <Route path="data" element={<RemoteData />} />
+                  <Route path="data" element={only(<RemoteData />)} />
                 </>
               ) : (
                 <>
-                  <Route path="settings" element={<Settings />} />
-                  <Route path="data" element={<Data />} />
+                  <Route path="settings" element={only(<Settings />)} />
+                  <Route path="data" element={only(<Data />)} />
                 </>
               )}
               <Route path="*" element={<Navigate to="/admin" />} />
@@ -294,12 +312,13 @@ export default function Admin() {
   const out = () => {
     const w = cur();
     if (w) logAuth("logout", w.u, w.role || sessionStorage.studioR);
-    if (isLocal) logout();
+    if (apiOn) apiLogout().then(() => setS(null));
+    else if (isLocal) logout();
     else
       ["studio", "studioU", "studioR", "studioK"].forEach((k) =>
         sessionStorage.removeItem(k),
       );
-    setS(null);
+    if (!apiOn) setS(null);
   };
   if (!s) return <Login done={() => setS(cur())} />;
   return isLocal ? (

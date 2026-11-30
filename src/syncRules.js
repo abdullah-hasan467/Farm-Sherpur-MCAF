@@ -52,17 +52,18 @@ export async function syncAfterSave(api, T, modKey, rec, before) {
       if (hit) {
         const g = hit.r,
           patch = {};
-        if (rec.date && (!g.mating || rec.date >= g.mating) && hit.m === "goats") {
+        if (rec.date && (!g.mating || rec.date >= g.mating) && (hit.m === "goats" || hit.m === "cattle")) {
           patch.mating = rec.date;
-          if (rec.male) patch.buck = rec.male;
-          if (g.actual && rec.date > g.actual && !rec.actual) {
+          if (rec.male) patch[hit.m === "goats" ? "buck" : "bull"] = rec.male;
+          if (hit.m === "goats" && g.actual && rec.date > g.actual && !rec.actual) {
             patch.actual = "";
             patch.kids = "";
             patch.mk = "";
             patch.fk = "";
           }
+          if (hit.m === "cattle") patch.expCalve = rec.expected || "";
         }
-        if (rec.conf && (hit.m !== "goats" || !g.mating || !rec.date || rec.date >= g.mating)) {
+        if (rec.conf && (!["goats", "cattle"].includes(hit.m) || !g.mating || !rec.date || rec.date >= g.mating)) {
           patch.breeding = rec.conf;
           if (hit.m === "goats") patch.status = rec.conf;
         }
@@ -89,16 +90,16 @@ export async function syncAfterSave(api, T, modKey, rec, before) {
         }
       }
     }
-    if (modKey === "goats" && rec.mating) {
+    if ((modKey === "goats" || modKey === "cattle") && rec.mating) {
       const tag = rec.tag || rec.id,
         mine = (T.breeding || []).filter((b) => same(b.female, rec.id) || same(b.female, tag)),
         ex = mine.find((b) => b.date === rec.mating);
       if (!ex) {
         const id = "BR-" + Date.now().toString(36).toUpperCase().slice(-6);
-        await api.put("breeding", { id, rid: id, female: rec.id || tag, male: rec.buck || "", date: rec.mating, method: "", conf: rec.status || "", confDate: "", expected: "", actual: rec.actual || "", offspring: rec.kids ?? "", result: "", notes: "Added automatically from Goat Management" });
+        await api.put("breeding", { id, rid: id, female: rec.id || tag, male: rec.buck || rec.bull || "", date: rec.mating, method: "", conf: rec.status || rec.breeding || "", confDate: "", expected: rec.expCalve || "", actual: rec.actual || rec.calved || "", offspring: rec.kids ?? "", result: "", notes: "Added automatically from " + (modKey === "goats" ? "Goat" : "Cattle") + " Management" });
         notes.push(`Breeding & Reproduction: mating ${rec.mating} recorded for ${tag}`);
-      } else if ((rec.status && ex.conf !== rec.status) || (rec.actual && ex.actual !== rec.actual)) {
-        await api.put("breeding", { ...ex, conf: rec.status || ex.conf, actual: rec.actual || ex.actual, offspring: rec.kids ?? ex.offspring, male: ex.male || rec.buck || "" });
+      } else if (((rec.status || rec.breeding) && ex.conf !== (rec.status || rec.breeding)) || ((rec.actual || rec.calved) && ex.actual !== (rec.actual || rec.calved))) {
+        await api.put("breeding", { ...ex, conf: rec.status || rec.breeding || ex.conf, actual: rec.actual || rec.calved || ex.actual, offspring: rec.kids ?? ex.offspring, male: ex.male || rec.buck || rec.bull || "" });
         notes.push(`Breeding & Reproduction: record for ${tag} updated`);
       }
     }

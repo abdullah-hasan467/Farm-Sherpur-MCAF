@@ -1,5 +1,6 @@
 // Login / logout activity log (kept in this browser's database; newest 1000 entries)
 import { db } from "./db";
+import { apiOn } from "./env";
 const KEY = "authLog";
 export const deviceLabel = () => {
   const u = typeof navigator !== "undefined" ? navigator.userAgent : "",
@@ -8,6 +9,7 @@ export const deviceLabel = () => {
   return o ? `${b} on ${o}` : b;
 };
 export async function logAuth(kind, u, role) {
+  if (apiOn) return; // the API server records sign-ins itself
   try {
     const cur = (await db.meta.get(KEY))?.v || [];
     const e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), kind, u: String(u || ""), role: role || "", t: new Date().toISOString(), dev: deviceLabel() };

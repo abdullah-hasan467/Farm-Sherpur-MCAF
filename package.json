@@ -7,14 +7,14 @@
   "dev": "node server/dev.js",
   "build": "vite build",
   "preview": "vite preview",
+  "start": "node server/index.js",
+  "create-admin": "node scripts/create-admin.mjs",
   "pack": "node scripts/pack-netlify.mjs"
  },
  "dependencies": {
-  "@fontsource/hind-siliguri": "^5.3.0",
   "@fontsource/inter": "^5.3.0",
   "@fontsource/lato": "^5.3.0",
   "@fontsource/montserrat": "^5.3.0",
-  "@fontsource/noto-sans-bengali": "^5.3.0",
   "@fontsource/nunito": "^5.3.0",
   "@fontsource/open-sans": "^5.3.0",
   "@fontsource/playfair-display": "^5.3.0",

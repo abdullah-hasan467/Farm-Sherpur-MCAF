@@ -3,7 +3,8 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db, DEF } from "./db";
 import { MODS, DEFAULTS } from "../shared/modules";
 import { derive, buildCtx, mergeLists } from "./calc";
-import { isLocal } from "./env";
+import { isLocal, apiOn } from "./env";
+import { fetchPublic } from "./apiMode";
 const C = createContext();
 export const AppCtx = C;
 export const useApp = () => useContext(C);
@@ -33,7 +34,9 @@ export function Theme() {
     [, n] = useState(0),
     S = { ...S0, ...(rt || {}) };
   useEffect(() => {
-    if (!isLocal)
+    if (apiOn) {
+      if (!sessionStorage.getItem("apiTok")) fetchPublic().then((d) => setRt(d.theme)).catch(() => {});
+    } else if (!isLocal)
       fetch("./public-data.json")
         .then((r) => r.json())
         .then((d) => setRt(d.theme))

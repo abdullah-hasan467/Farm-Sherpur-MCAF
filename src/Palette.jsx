@@ -4,6 +4,7 @@ import { Search, CornerDownLeft, PawPrint, Plus } from "lucide-react";
 import { useApp } from "./ctx";
 import { allAnimals } from "./calc";
 import { navFor, MOD_ICON } from "./nav";
+import { roleNow } from "./apiMode";
 import { MODS } from "../shared/modules";
 
 export const openPalette = () => window.dispatchEvent(new Event("open-palette"));
@@ -48,7 +49,7 @@ export default function Palette() {
   }, [open]);
   const index = useMemo(
     () => [
-      ...navFor(remote).flatMap((s) =>
+      ...navFor(remote, roleNow()).flatMap((s) =>
         s.items.map((x) => ({ g: "Pages", label: x.label, sub: s.title, to: x.to, icon: x.icon })),
       ),
       ...MODS.filter((m) => !NO_ADD.includes(m.k)).map((m) => ({
