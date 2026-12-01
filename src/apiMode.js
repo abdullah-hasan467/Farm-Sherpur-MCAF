@@ -142,6 +142,19 @@ async function flush() {
   for (let i = 0; i < 100 && (busy || Q.length); i++) await sleep(60);
 }
 
+// Dexie reports an update as "modifications" (keys can be dotted paths such as "v.themeAdmin.primary"); apply them to the old record
+const applyMods = (old, mods) => {
+  const n = JSON.parse(JSON.stringify(old));
+  for (const [path, val] of Object.entries(mods)) {
+    const parts = path.split(".");
+    let c = n;
+    for (let i = 0; i < parts.length - 1; i++) c = c[parts[i]] ??= {};
+    const k = parts[parts.length - 1];
+    val === undefined ? (Array.isArray(c) ? (c[k] = null) : delete c[k]) : (c[k] = JSON.parse(JSON.stringify(val)));
+  }
+  const tidy = (x) => (Array.isArray(x) ? x.filter((v) => v !== null).map(tidy) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, tidy(v)])) : x);
+  return tidy(n);
+};
 // every write to the browser database is mirrored to the API (so Crud, sync rules, imports… all go through it)
 let hooked = false;
 function installHooks() {
@@ -153,20 +166,18 @@ function installHooks() {
       enqueue("PUT", `/tables/${m.k}/${encodeURIComponent(o.rid ?? pk)}`, o);
     });
     t.hook("updating", (mods, pk, o) => {
-      const n = { ...o };
-      for (const k in mods) mods[k] === undefined ? delete n[k] : (n[k] = mods[k]);
-      enqueue("PUT", `/tables/${m.k}/${encodeURIComponent(pk)}`, n);
+      enqueue("PUT", `/tables/${m.k}/${encodeURIComponent(pk)}`, applyMods(o, mods));
     });
     t.hook("deleting", (pk) => {
       enqueue("DELETE", `/tables/${m.k}/${encodeURIComponent(pk)}`);
     });
   }
-  const list = (pk, v) => v && Array.isArray(v.v) && enqueue("PUT", `/lists/${encodeURIComponent(v.k ?? pk)}`, { v: v.v });
-  db.lists.hook("creating", (pk, o) => list(pk, o));
-  db.lists.hook("updating", (mods, pk, o) => list(pk, { ...o, ...mods }));
-  const sett = (pk, o) => pk === "settings" && o?.v && myRole() === "super" && enqueue("PUT", "/settings", o.v);
-  db.meta.hook("creating", (pk, o) => sett(pk, o));
-  db.meta.hook("updating", (mods, pk, o) => sett(pk, { ...o, ...mods }));
+  const list = (row) => row && Array.isArray(row.v) && enqueue("PUT", `/lists/${encodeURIComponent(row.k)}`, { v: row.v });
+  db.lists.hook("creating", (pk, o) => list(o));
+  db.lists.hook("updating", (mods, pk, o) => list(applyMods(o, mods)));
+  const sett = (row) => row?.k === "settings" && row.v && myRole() === "super" && enqueue("PUT", "/settings", row.v);
+  db.meta.hook("creating", (pk, o) => sett(o));
+  db.meta.hook("updating", (mods, pk, o) => pk === "settings" && sett(applyMods(o, mods)));
 }
 
 // ───────── live updates from other people
@@ -174,16 +185,27 @@ let es = null,
   poll = null;
 function startLive() {
   stopLive();
-  try {
-    es = new EventSource("/api/events?token=" + encodeURIComponent(tok()));
-    es.onmessage = (e) => {
-      try {
-        const d = JSON.parse(e.data);
-        if (d.by && d.by === apiState.user?.u && d.rev <= apiState.rev) return; // my own save
-        if (d.rev > apiState.rev || d.by !== apiState.user?.u) pullSoon();
-      } catch {}
-    };
-  } catch {}
+  const open = async () => {
+    try {
+      const { ticket } = await http("POST", "/events/ticket"); // one-time ticket, so the sign-in token never appears in a URL
+      es = new EventSource("/api/events?ticket=" + ticket);
+      es.onmessage = (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          if (d.by && d.by === apiState.user?.u) return; // my own save is already on screen
+          if (d.rev > apiState.rev || d.by) pullSoon();
+        } catch {}
+      };
+      es.onerror = () => {
+        es?.close();
+        es = null;
+        if (tok()) setTimeout(open, 4000);
+      };
+    } catch {
+      if (tok()) setTimeout(open, 6000);
+    }
+  };
+  open();
   poll = setInterval(() => !busy && !Q.length && pull().catch(() => {}), 90000);
 }
 function stopLive() {

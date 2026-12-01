@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Package, PawPrint, Rabbit, Users, Milk, TrendingUp, Receipt, Landmark, Coins, Warehouse, Syringe, Stethoscope, HandCoins, Truck, PiggyBank, Activity, Baby, Wallet } from "lucide-react";
 import {
   PieChart,
   Pie,
@@ -114,13 +115,138 @@ function AnimalTip({ active, payload, total }) {
     </div>
   );
 }
-const Card = ({ t, v, s }) => (
-  <div className="card stat">
-    <span>{t}</span>
-    <b>{v}</b>
-    {s && <small>{s}</small>}
-  </div>
-);
+// metric → 3D icon tile + colour
+const IC = [
+  [/order/i, Package, "#d9488f"],
+  [/total animals/i, PawPrint, "#1f9d63"],
+  [/goat/i, Rabbit, "#2f9e6e"],
+  [/male|female/i, Users, "#2f7de1"],
+  [/milk/i, Milk, "#3b8ff0"],
+  [/revenue/i, TrendingUp, "#2fa84f"],
+  [/profit/i, Wallet, "#1f6b43"],
+  [/capital/i, Landmark, "#7c5cd6"],
+  [/expense/i, Receipt, "#d93f3f"],
+  [/feed/i, Warehouse, "#e08a00"],
+  [/vaccin/i, Syringe, "#e08a00"],
+  [/treat|health/i, Stethoscope, "#d93f3f"],
+  [/customer/i, HandCoins, "#d9488f"],
+  [/supplier/i, Truck, "#8a6d3b"],
+  [/invest/i, PiggyBank, "#5a6bd6"],
+  [/born|calv|kid|pregnan/i, Baby, "#d9488f"],
+];
+const iconFor = (t) => IC.find(([r]) => r.test(t)) || [0, Activity, "#2f9e6e"];
+// numbers count up when the card appears
+function CountUp({ v }) {
+  const str = String(v),
+    m = str.match(/-?[\d,]*\.?\d+/),
+    [x, setX] = useState(0);
+  useEffect(() => {
+    if (!m) return;
+    const target = parseFloat(m[0].replace(/,/g, ""));
+    let raf, t0;
+    const step = (t) => {
+      t0 ??= t;
+      const k = Math.min(1, (t - t0) / 800);
+      setX(target * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [str]);
+  if (!m) return str;
+  const dec = (m[0].split(".")[1] || "").length,
+    n = x.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: m[0].includes(",") });
+  return (
+    <>
+      {str.slice(0, m.index)}
+      {n}
+      {str.slice(m.index + m[0].length)}
+    </>
+  );
+}
+const Card = ({ t, v, s }) => {
+  const [, Ic, c] = iconFor(t);
+  return (
+    <div
+      className="card stat s3d"
+      style={{ "--g": c }}
+      onMouseMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--rx", -((e.clientY - r.top) / r.height - 0.5) * 12 + "deg");
+        e.currentTarget.style.setProperty("--ry", ((e.clientX - r.left) / r.width - 0.5) * 14 + "deg");
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.setProperty("--rx", "0deg");
+        e.currentTarget.style.setProperty("--ry", "0deg");
+      }}
+    >
+      <span className="s3d-ic">
+        <Ic size={24} />
+      </span>
+      <div className="s3d-t">
+        <span>{t}</span>
+        <b>
+          <CountUp v={v} />
+        </b>
+        {s && <small>{s}</small>}
+      </div>
+    </div>
+  );
+};
+// top banner: greeting, farm name and the numbers that matter today
+function DashHero({ S, act, milkToday, profit, tasks, p }) {
+  const h = new Date().getHours(),
+    who = (() => {
+      try {
+        return JSON.parse(sessionStorage.getItem("sess"))?.u || "";
+      } catch {
+        return "";
+      }
+    })(),
+    hi = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  return (
+    <div className="dh">
+      <svg className="dh-art" viewBox="0 0 800 260" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="dhSun" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stopColor="#fff6c9" />
+            <stop offset="0.45" stopColor="#ffd45e" />
+            <stop offset="1" stopColor="#ffb300" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle className="dh-sun" cx="640" cy="70" r="120" fill="url(#dhSun)" />
+        <g className="dh-cloud c1"><ellipse cx="420" cy="58" rx="46" ry="14" /><ellipse cx="448" cy="48" rx="30" ry="14" /><ellipse cx="396" cy="52" rx="26" ry="11" /></g>
+        <g className="dh-cloud c2"><ellipse cx="740" cy="30" rx="40" ry="11" /><ellipse cx="762" cy="22" rx="24" ry="11" /></g>
+        <path d="M0 200 C 120 150, 240 190, 380 160 S 640 120, 800 170 V260 H0Z" fill="rgba(255,255,255,.12)" />
+        <path d="M0 225 C 150 185, 300 230, 460 195 S 700 170, 800 205 V260 H0Z" fill="rgba(0,0,0,.14)" />
+        <path d="M0 245 C 200 215, 380 250, 560 228 S 760 222, 800 236 V260 H0Z" fill="rgba(0,0,0,.22)" />
+      </svg>
+      <div className="dh-in">
+        <small>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</small>
+        <h2>
+          {hi}
+          {who ? ", " + who : ""} 👋
+        </h2>
+        <p>{S.name}</p>
+        <div className="dh-k">
+          {[
+            ["Active animals", act],
+            ["Milk today (L)", milkToday],
+            ["Net profit · " + p, profit],
+            ["Tasks due", tasks],
+          ].map(([l, v]) => (
+            <div key={l} className="dh-chip">
+              <small>{l}</small>
+              <b>
+                <CountUp v={v} />
+              </b>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 export function Dashboard() {
   const { D, S, lists } = useApp(),
     [p, setP] = useState("This Month"),
@@ -213,6 +339,14 @@ export function Dashboard() {
           )}
         </div>
       </div>
+      <DashHero
+        S={S}
+        act={act.length}
+        milkToday={D.milk.filter((r) => r.date === today()).reduce((x, r) => x + num(r.total), 0).toFixed(1)}
+        profit={m(F.profit)}
+        tasks={(D.tasks || []).filter((k) => !["Done", "Cancelled"].includes(k.status) && k.due && k.due <= today()).length}
+        p={p}
+      />
       <TodayPanel />
       <h3 className="sec-t">Overview</h3>
       <div className="stats">

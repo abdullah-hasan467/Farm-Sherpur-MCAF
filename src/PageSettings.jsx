@@ -129,7 +129,7 @@ export default function PageSettings() {
                     Switch day / night
                   </button>
                 </label>
-                <p className="hint wide">Changes apply immediately to the whole admin and the public website.</p>
+                <p className="hint wide">Changes apply immediately to the whole admin and the public website. For every colour (text, headlines, backgrounds) open <Link to="/admin/theme" className="btn ghost">Theme & Colours</Link></p>
               </div>
             ))}
           {tab === "team" && (isSuper ? apiOn ? <TeamApi /> : <Team /> : <p className="hint">Only the Super Admin can add or delete administrators.</p>)}

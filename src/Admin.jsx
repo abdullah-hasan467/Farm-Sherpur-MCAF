@@ -21,7 +21,10 @@ import Palette from "./Palette";
 import PageSettings from "./PageSettings";
 import { Toaster } from "./toast";
 import ActivityLog from "./ActivityLog";
+import Alpona from "./Alpona";
+import ThemeStudio from "./ThemeStudio";
 import { logAuth } from "./activity";
+import { toast } from "./toast";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "./db";
 import "./admin.css";
@@ -92,8 +95,22 @@ function Login({ done }) {
       setBusy(false);
     }
   };
+  const tilt = (e) => {
+    const c = e.currentTarget.querySelector(".lcard");
+    if (!c) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    c.style.setProperty("--rx", ((e.clientY - r.top) / r.height - 0.5) * -7 + "deg");
+    c.style.setProperty("--ry", ((e.clientX - r.left) / r.width - 0.5) * 9 + "deg");
+  };
+  const untilt = (e) => {
+    const c = e.currentTarget.querySelector(".lcard");
+    c?.style.setProperty("--rx", "0deg");
+    c?.style.setProperty("--ry", "0deg");
+  };
   return (
-    <div className="login">
+    <div className="login" onMouseMove={tilt} onMouseLeave={untilt}>
+      <Alpona />
+      <div className="lstage">
       <div className="lbrand">
         <img className="logo" src={logoImg} alt="Mahbuba Cattle & Agro Farm" />
         <h1>Mahbuba Cattle & Agro Farm</h1>
@@ -103,7 +120,7 @@ function Login({ done }) {
             : "Team portal — view the database and propose changes"}
         </p>
       </div>
-      <form className="card form" onSubmit={go}>
+      <form className="card form lcard" onSubmit={go}>
         <h3>{mode === "reset" ? "Reset password" : "Administrator sign in"}</h3>
         {ok && <small className="okmsg">{ok}</small>}
         <label>
@@ -159,6 +176,7 @@ function Login({ done }) {
         )}
         <Link to="/">← Public website</Link>
       </form>
+      </div>
     </div>
   );
 }
@@ -201,6 +219,24 @@ function Shell({ out }) {
     } catch {}
   };
   useEffect(() => setDrawer(false), [loc.pathname]);
+  // sign out automatically after 30 minutes without any activity
+  useEffect(() => {
+    let t;
+    const reset = () => {
+        clearTimeout(t);
+        t = setTimeout(() => {
+          toast("Signed out after 30 minutes of inactivity", "info");
+          out();
+        }, 30 * 60 * 1000);
+      },
+      ev = ["mousemove", "keydown", "click", "touchstart", "scroll"];
+    ev.forEach((e) => addEventListener(e, reset, { passive: true }));
+    reset();
+    return () => {
+      clearTimeout(t);
+      ev.forEach((e) => removeEventListener(e, reset));
+    };
+  }, []);
   useEffect(() => {
     if (!sup) return;
     fetchInbox().then((r) => {
@@ -271,6 +307,7 @@ function Shell({ out }) {
               <Route path="notifications" element={<Reminders />} />
               <Route path="finance" element={<Finance />} />
               <Route path="activity" element={only(<ActivityLog />)} />
+              <Route path="theme" element={only(<ThemeStudio />)} />
               <Route path="calendar" element={<FarmCalendar />} />
               <Route path="planner" element={<Planner />} />
               <Route path="history" element={<HistoryPage />} />

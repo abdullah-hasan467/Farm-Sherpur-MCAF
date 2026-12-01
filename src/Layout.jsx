@@ -14,6 +14,7 @@ import {
   Database,
   Inbox as InboxIcon,
   UserCheck,
+  KeyRound,
   LayoutDashboard,
   PawPrint,
   CalendarDays,
@@ -29,6 +30,8 @@ import { navFor, QUICK } from "./nav";
 import { roleNow, ROLE_LABEL } from "./apiMode";
 import { openPalette } from "./Palette";
 import { openSettings } from "./uiBus";
+import ChangePassword from "./ChangePassword";
+import { apiOn } from "./env";
 
 // small hook: dropdown that closes on outside click / Escape
 function useMenu() {
@@ -63,6 +66,7 @@ export function Topbar({ S, logo, photo, wide, onWide, remote, user, role, remin
     bell = useMenu(),
     me = useMenu(),
     sync = useSync(),
+    [pwOpen, setPwOpen] = useState(false),
     [dark, setDark] = useState(isDark()),
     [full, setFull] = useState(!!document.fullscreenElement);
   useEffect(() => {
@@ -78,6 +82,8 @@ export function Topbar({ S, logo, photo, wide, onWide, remote, user, role, remin
     return () => window.removeEventListener("prefs", f);
   }, []);
   return (
+    <>
+    {pwOpen && <ChangePassword onClose={() => setPwOpen(false)} />}
     <header className="atb">
       <div className="tb-l">
         <button className="tb-btn only-m" aria-label="Menu" onClick={onMenu}>
@@ -207,6 +213,11 @@ export function Topbar({ S, logo, photo, wide, onWide, remote, user, role, remin
               <Link to="/" className="dd-i">
                 <span className="ic-bub"><Globe size={15} /></span> View public site
               </Link>
+              {apiOn && (
+                <button className="dd-i" onClick={() => setPwOpen(true)}>
+                  <span className="ic-bub"><KeyRound size={15} /></span> Change password
+                </button>
+              )}
               <button className="dd-i" onClick={onLogout}>
                 <span className="ic-bub"><LogOut size={15} /></span> Log out
               </button>
@@ -215,6 +226,7 @@ export function Topbar({ S, logo, photo, wide, onWide, remote, user, role, remin
         </div>
       </div>
     </header>
+    </>
   );
 }
 

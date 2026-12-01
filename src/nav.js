@@ -34,6 +34,7 @@ import {
   Database,
   FileBarChart,
   UserCheck,
+  Palette as PaletteIcon,
 } from "lucide-react";
 import { mod } from "../shared/modules";
 
@@ -122,11 +123,13 @@ const ALL = (remote) => [
     items: remote
       ? [
           { to: "/admin/review", label: "Review & send", icon: Send, badge: "d" },
+          { to: "/admin/theme", label: "Theme & Colours", icon: PaletteIcon, need: "super" },
           { to: "/admin/activity", label: "Login / Logout Report", icon: UserCheck, need: "super" },
           { to: "/admin/data", label: "Data & Backup", icon: Database, need: "super" },
         ]
       : [
           { to: "/admin/settings", label: "Settings & Images", icon: Settings, need: "super" },
+          { to: "/admin/theme", label: "Theme & Colours", icon: PaletteIcon, need: "super" },
           { to: "/admin/activity", label: "Login / Logout Report", icon: UserCheck, need: "super" },
           { to: "/admin/data", label: "Data & Backup", icon: Database, need: "super" },
         ],

@@ -39,6 +39,7 @@ Forms (orders/contact/newsletter) on the live site arrive in Netlify → Forms.
     npm run build   → dist/ (Netlify runs this automatically)      npm run preview
 
 ## Latest changes
+- **Security hardening, 3D dashboard, Theme & Colours (Super Admin), alpona sign-in page** — see `SECURITY.md` and `UI-AND-FEATURES-UPGRADE.md`.
 - **API-based system + roles + cattle pregnancy + full calendar + public-site polish** (see `API.md` and `UI-AND-FEATURES-UPGRADE.md`). Run with `npm run dev`; online with `npm run build` then `npm start`.
 - **UI & Features upgrade** (see `UI-AND-FEATURES-UPGRADE.md`): new smooth admin layout, Ctrl+K search, quick add, Farm Calendar, Breeding Planner, Tasks, Weight & Growth, family tree, Today panel.
 - **History & Reports (PDF)** (see `HISTORY-REPORTS-FEATURE.md`): per-animal history (purchase, every mating date and count, pregnancy, kidding/calving, miscarriage dates, treatments, vaccinations) with PDF download/view; report builder for any section or the whole project; previous values are kept automatically on edit and delete.

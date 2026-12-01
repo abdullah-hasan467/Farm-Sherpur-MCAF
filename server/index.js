@@ -9,6 +9,20 @@ const DIR = path.resolve(process.env.DATA_DIR || "data"),
   port = +process.env.PORT || 3000,
   app = express();
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
+// browser-side protection for the website itself
+app.use((q, res, next) => {
+  res.set({
+    "Content-Security-Policy":
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com; media-src 'self' blob: https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  });
+  if (q.secure) res.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  next();
+});
 app.use("/api", createApi({ dir: DIR, env: process.env }));
 if (!fs.existsSync(DIST)) console.warn("\n  dist/ not found — run  npm run build  first.\n");
 app.use(express.static(DIST));

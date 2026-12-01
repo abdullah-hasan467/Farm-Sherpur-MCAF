@@ -872,7 +872,7 @@ export function activityPdf(rows, S, period) {
     doc,
     y,
     ["#", "User", "Role", "Action", "Date", "Time", "Device", "Session"],
-    rows.map((r, i) => [i + 1, r.u, r.role === "super" ? "Super Admin" : r.role ? "Admin" : "", r.label, r.date, r.time, r.dev, r.len]),
+    rows.map((r, i) => [i + 1, r.u, r.role === "super" ? "Super Admin" : r.role ? "Admin" : "", r.label, r.date, r.time, r.note || r.dev, r.len]),
     { status: [3], cols: { 0: { cellWidth: 9 } } },
   );
   finish(doc, S, "Login / Logout Report");

@@ -11,7 +11,7 @@ import { apiOn } from "./env";
 import { http, ROLE_LABEL } from "./apiMode";
 import { useEffect } from "react";
 
-const LABEL = { login: "Login", logout: "Logout", failed: "Failed login" };
+const LABEL = { login: "Login", logout: "Logout", failed: "Failed login", account: "Account change" };
 const ymd = (t) => {
   const d = new Date(t);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -144,11 +144,11 @@ export default function ActivityLog() {
                 </td>
                 <td>{ROLE_LABEL[e.role] || ""}</td>
                 <td>
-                  <span className={"b " + (e.kind === "login" ? "g" : e.kind === "failed" ? "r" : "n")}>{e.label}</span>
+                  <span className={"b " + (e.kind === "login" ? "g" : e.kind === "failed" ? "r" : e.kind === "account" ? "y" : "n")}>{e.label}</span>
                 </td>
                 <td>{dt(e.t)}</td>
                 <td>{tm(e.t)}</td>
-                <td>{e.dev}</td>
+                <td>{e.note || e.dev}</td>
                 <td>{e.len}</td>
               </tr>
             ))}

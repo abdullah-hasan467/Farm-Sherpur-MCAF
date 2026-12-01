@@ -28,6 +28,29 @@ export const toggleTheme = () =>
     "theme",
     document.documentElement.classList.contains("dark") ? "light" : "dark",
   );
+const VARS = { primary: "--p", accent: "--a", bg: "--bg", card: "--c", text: "--t", muted: "--m", border: "--bd" };
+// colours picked in Theme & Colours (Super Admin) → CSS for the admin panel and, separately, the public website
+export function themeCss(adm = {}, site = {}) {
+  const decl = (t, light) =>
+    [
+      ...Object.entries(VARS)
+        .filter(([k]) => t[k] && (light || k === "primary" || k === "accent"))
+        .map(([k, v]) => `${v}:${t[k]}`),
+      light && t.text && !t.muted ? `--m:color-mix(in srgb, ${t.text} 68%, var(--bg))` : "",
+    ]
+      .filter(Boolean)
+      .join(";");
+  const A = ".shell,.login,.boot",
+    AL = "html:not(.dark) .shell,html:not(.dark) .login,html:not(.dark) .boot";
+  return [
+    `${A}{${decl(adm, false)}}`,
+    `${AL}{${decl(adm, true)}}`,
+    adm.heading ? `html:not(.dark) .shell :is(h1,h2,h3,h4):not(.dh *,.lcard *,.lbrand *){color:${adm.heading}}` : "",
+    `.site{${decl(site, false)}}`,
+    `html:not(.dark) .site,html:not(.dark):has(.site){${decl(site, true)}}`,
+    site.heading ? `html:not(.dark) .site main section:not(.hero2) :is(h2,h3,h4){color:${site.heading}}` : "",
+  ].join("\n");
+}
 export function Theme() {
   const S0 = useSettings(),
     [rt, setRt] = useState(null),
@@ -47,6 +70,15 @@ export function Theme() {
     window.addEventListener("prefs", f);
     return () => window.removeEventListener("prefs", f);
   }, []);
+  useEffect(() => {
+    let el = document.getElementById("theme-colors");
+    if (!el) {
+      el = document.createElement("style");
+      el.id = "theme-colors";
+      document.head.appendChild(el);
+    }
+    el.textContent = themeCss(S.themeAdmin || {}, S.themeSite || {});
+  }, [JSON.stringify(S.themeAdmin), JSON.stringify(S.themeSite)]);
   useEffect(() => {
     const r = document.documentElement,
       t = localStorage.theme;

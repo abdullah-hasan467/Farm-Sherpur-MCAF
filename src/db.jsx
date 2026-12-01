@@ -53,6 +53,9 @@ export const DEF = {
   font: "Poppins",
   headFont: "Poppins",
   fontScale: 100,
+  themeSame: true,
+  themeAdmin: {},
+  themeSite: {},
   textColor: "",
   sideText: "",
   hours: "",
@@ -110,6 +113,7 @@ export async function publicData() {
       dark: S.dark,
       textColor: S.textColor || "",
       sideText: S.sideText || "",
+      themeSite: S.themeSite || {},
     },
     farm: {
       hours: S.hours,

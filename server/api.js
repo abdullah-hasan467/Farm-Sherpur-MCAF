@@ -52,6 +52,18 @@ export const makeUser = (u, pw, role) => {
   return { u, role, salt: salt.toString("base64"), h: hash(pw, salt.toString("base64")), created: new Date().toISOString() };
 };
 const NAME = /^[A-Za-z0-9._-]{3,40}$/;
+const COMMON = ["password", "12345678", "123456789", "qwertyui", "iloveyou", "admin123", "welcome1", "password1", "11111111", "abc12345"];
+// returns "" when the password is acceptable
+export const checkPw = (pw, u = "") =>
+  pw.length < 8
+    ? "Password must be at least 8 characters"
+    : !/[A-Za-z]/.test(pw) || !/\d/.test(pw)
+      ? "Password must contain letters and numbers"
+      : u && pw.toLowerCase().includes(String(u).toLowerCase())
+        ? "Password must not contain the username"
+        : COMMON.includes(pw.toLowerCase())
+          ? "That password is too common"
+          : "";
 
 // ───────────────────────── file store ─────────────────────────
 export function createStore(dir) {
@@ -65,7 +77,7 @@ export function createStore(dir) {
       }
     },
     wr = (f, d) => {
-      fs.writeFileSync(P(f) + ".tmp", JSON.stringify(d, null, 2) + "\n");
+      fs.writeFileSync(P(f) + ".tmp", JSON.stringify(d, null, 2) + "\n", { mode: 0o600 });
       fs.renameSync(P(f) + ".tmp", P(f));
     };
   const farm = rd("farm-data.json", null) || { version: 1, rev: "", tables: {}, lists: [], settings: {} };
@@ -86,7 +98,7 @@ export function createStore(dir) {
   } catch {}
   if (secret.length < 32) {
     secret = crypto.randomBytes(32).toString("hex");
-    fs.writeFileSync(P("api-secret.txt"), secret + "\n");
+    fs.writeFileSync(P("api-secret.txt"), secret + "\n", { mode: 0o600 });
   }
   let seq = Date.now(),
     timer = null,
@@ -160,6 +172,44 @@ export function createApi({ dir, env = {} }) {
     }
   };
   const fail = (res, c, m) => res.status(c).json({ error: m });
+  // ── hardening: headers, same-origin writes, request limits
+  const sessions = new Map(), // token id → { u, exp }  (a sign-out, password reset or deleted account ends the session at once)
+    tickets = new Map(), // one-time, 30-second tickets for the live-update stream
+    hits = new Map(),
+    revoke = (u, keep) => sessions.forEach((v, k) => v.u === u && k !== keep && sessions.delete(k));
+  setInterval(() => {
+    const n = Date.now();
+    sessions.forEach((v, k) => v.exp < n && sessions.delete(k));
+    tickets.forEach((v, k) => v.exp < n && tickets.delete(k));
+    hits.clear();
+  }, 60000).unref?.();
+  r.use((q, res, next) => {
+    res.set({
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      ...(q.path.startsWith("/public") && q.method === "GET" ? {} : { "Cache-Control": "no-store" }),
+    });
+    if (q.secure || q.headers["x-forwarded-proto"] === "https") res.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    // a write must come from this site itself (blocks forged cross-site requests)
+    if (!["GET", "HEAD", "OPTIONS"].includes(q.method) && q.headers.origin) {
+      let ok = false;
+      try {
+        ok = new URL(q.headers.origin).host === q.headers.host || String(env.ALLOWED_ORIGINS || "").split(",").includes(q.headers.origin);
+      } catch {}
+      if (!ok) return res.status(403).json({ error: "Cross-site request refused" });
+    }
+    if (q.path !== "/events") {
+      const k = q.ip || q.socket.remoteAddress,
+        n = (hits.get(k) || 0) + 1;
+      hits.set(k, n);
+      if (n > 600) return res.status(429).json({ error: "Too many requests — slow down" });
+    }
+    next();
+  });
   const ipOf = (q) => String(q.headers["x-forwarded-for"] || q.socket.remoteAddress || "").split(",")[0].trim();
   const devOf = (q) => {
     const u = q.headers["user-agent"] || "",
@@ -167,21 +217,25 @@ export function createApi({ dir, env = {} }) {
       o = /Windows/.test(u) ? "Windows" : /Android/.test(u) ? "Android" : /iPhone|iPad/.test(u) ? "iOS" : /Mac OS/.test(u) ? "Mac" : /Linux/.test(u) ? "Linux" : "";
     return o ? `${b} on ${o}` : b;
   };
-  const logEv = (q, kind, u, role) =>
-    st.addLog({ id: Date.now().toString(36) + crypto.randomBytes(2).toString("hex"), kind, u: String(u || "").slice(0, 60), role: role || "", t: new Date().toISOString(), dev: devOf(q), ip: ipOf(q) });
+  const logEv = (q, kind, u, role, note = "") =>
+    st.addLog({ id: Date.now().toString(36) + crypto.randomBytes(2).toString("hex"), kind, u: String(u || "").slice(0, 60), role: role || "", t: new Date().toISOString(), dev: devOf(q), ip: ipOf(q), ...(note ? { note: String(note).slice(0, 160) } : {}) });
   // 8 wrong passwords in 10 minutes from one address+name → wait
   const tries = new Map();
   const locked = (k) => (tries.get(k) || []).filter((t) => Date.now() - t < 6e5).length >= 8;
-  const miss = (k) => tries.set(k, [...(tries.get(k) || []).filter((t) => Date.now() - t < 6e5), Date.now()]);
+  const miss = (k) => tries.set(k, [...(tries.get(k) || []).filter((t) => Date.now() - t < 9e5), Date.now()]);
+  // …and 12 wrong passwords for one username from anywhere in 15 minutes
+  const nameLocked = (u) => (tries.get("n|" + u.toLowerCase()) || []).filter((t) => Date.now() - t < 9e5).length >= 12;
 
   r.use(express.json({ limit: "40mb" }));
   // ── who is calling?  (header "Authorization: Bearer <token>", or ?token= for the live-event stream)
   const auth = (need) => (q, res, next) => {
-    const t = (q.headers.authorization || "").replace(/^Bearer /, "") || q.query.token,
+    const t = (q.headers.authorization || "").replace(/^Bearer /, ""),
       o = verify(t),
-      u = o && st.users.find((x) => x.u === o.u);
+      ss = o && sessions.get(o.j),
+      u = o && ss && ss.u === o.u && st.users.find((x) => x.u === o.u);
     if (!u) return fail(res, 401, "Please sign in");
     q.me = u;
+    q.jti = o.j;
     if (need === "write" && !["super", "admin", "user"].includes(u.role)) return fail(res, 403, "Not allowed");
     if (need === "del" && !["super", "admin"].includes(u.role)) return fail(res, 403, "Your role cannot delete records");
     if (need === "pub" && !["super", "admin"].includes(u.role)) return fail(res, 403, "Not allowed");
@@ -197,18 +251,23 @@ export function createApi({ dir, env = {} }) {
     const u = str(q.body?.u, 60),
       pw = str(q.body?.pw, 200),
       k = ipOf(q) + "|" + u.toLowerCase();
-    if (locked(k)) return fail(res, 429, "Too many wrong attempts — wait a few minutes");
+    if (locked(k) || nameLocked(u)) return fail(res, 429, "Too many wrong attempts — wait a few minutes");
     const x = st.users.find((a) => a.u === u);
     if (!x || !same(hash(pw, x.salt), x.h)) {
       miss(k);
+      miss("n|" + u.toLowerCase());
       logEv(q, "failed", u, x?.role);
       return fail(res, 401, "Invalid username or password");
     }
     logEv(q, "login", x.u, x.role);
-    res.json({ token: sign({ u: x.u, exp: Date.now() + 8 * 36e5 }), user: pubUser(x) });
+    const j = crypto.randomBytes(16).toString("hex"),
+      exp = Date.now() + 8 * 36e5;
+    sessions.set(j, { u: x.u, exp });
+    res.json({ token: sign({ u: x.u, j, exp }), user: pubUser(x) });
   });
   r.post("/auth/logout", auth(), (q, res) => {
     logEv(q, "logout", q.me.u, q.me.role);
+    sessions.delete(q.jti);
     res.json({ ok: 1 });
   });
   r.get("/auth/me", auth(), (q, res) => res.json({ user: pubUser(q.me), rev: st.rev }));
@@ -216,9 +275,12 @@ export function createApi({ dir, env = {} }) {
     const old = str(q.body?.old, 200),
       nw = str(q.body?.new, 200);
     if (!same(hash(old, q.me.salt), q.me.h)) return fail(res, 400, "Current password is wrong");
-    if (nw.length < 8) return fail(res, 400, "New password must be at least 8 characters");
+    const bad = checkPw(nw, q.me.u);
+    if (bad) return fail(res, 400, bad);
     Object.assign(q.me, makeUser(q.me.u, nw, q.me.role), { photo: q.me.photo, created: q.me.created });
     st.saveUsers();
+    revoke(q.me.u, q.jti);
+    logEv(q, "account", q.me.u, q.me.role, "changed own password");
     res.json({ ok: 1 });
   });
 
@@ -278,12 +340,13 @@ export function createApi({ dir, env = {} }) {
       pw = str(q.body?.pw, 200),
       role = q.body?.role;
     if (!NAME.test(u)) return fail(res, 400, "Username: 3–40 letters, numbers, . _ -");
-    if (pw.length < 8) return fail(res, 400, "Password must be at least 8 characters");
+    if (checkPw(pw, u)) return fail(res, 400, checkPw(pw, u));
     if (!ROLES.includes(role)) return fail(res, 400, "Choose Super Admin, Admin or User");
     if (st.users.some((x) => x.u.toLowerCase() === u.toLowerCase())) return fail(res, 409, "That username already exists");
     const x = makeUser(u, pw, role);
     st.users.push(x);
     st.saveUsers();
+    logEv(q, "account", q.me.u, q.me.role, `created ${u} as ${role}`);
     res.json(pubUser(x));
   });
   r.put("/users/:u", auth("super"), (q, res) => {
@@ -293,11 +356,16 @@ export function createApi({ dir, env = {} }) {
     if (b.role !== undefined) {
       if (!ROLES.includes(b.role)) return fail(res, 400, "Bad role");
       if (x.role === "super" && b.role !== "super" && !keepOneSuper(x.u, b.role)) return fail(res, 400, "There must always be at least one Super Admin");
+      if (x.role !== b.role) logEv(q, "account", q.me.u, q.me.role, `${x.u}: ${x.role} → ${b.role}`);
       x.role = b.role;
+      revoke(x.u, x.u === q.me.u ? q.jti : undefined);
     }
     if (b.pw !== undefined) {
-      if (String(b.pw).length < 8) return fail(res, 400, "Password must be at least 8 characters");
+      const bad = checkPw(String(b.pw), x.u);
+      if (bad) return fail(res, 400, bad);
       Object.assign(x, makeUser(x.u, String(b.pw), x.role), { photo: x.photo, created: x.created });
+      revoke(x.u, x.u === q.me.u ? q.jti : undefined);
+      logEv(q, "account", q.me.u, q.me.role, `reset password of ${x.u}`);
     }
     if (b.photo !== undefined) x.photo = typeof b.photo === "string" && (b.photo === "" || (b.photo.length < 60000 && IMG.test(b.photo))) ? b.photo : x.photo;
     st.saveUsers();
@@ -310,6 +378,8 @@ export function createApi({ dir, env = {} }) {
     if (x.role === "super" && !keepOneSuper(x.u, "")) return fail(res, 400, "There must always be at least one Super Admin");
     st.users.splice(st.users.indexOf(x), 1);
     st.saveUsers();
+    revoke(x.u);
+    logEv(q, "account", q.me.u, q.me.role, `deleted ${x.u}`);
     res.json({ ok: 1 });
   });
   // my own photo (any role)
@@ -337,6 +407,7 @@ export function createApi({ dir, env = {} }) {
     for (const m of MODS) st.farm.tables[m.k] = (Array.isArray(d.tables[m.k]) ? d.tables[m.k] : []).map((a) => clean(m, { ...a, rid: a.rid || "R-" + crypto.randomBytes(4).toString("hex") }));
     st.farm.lists = Array.isArray(d.lists) ? d.lists : [];
     st.farm.settings = d.settings && typeof d.settings === "object" ? d.settings : {};
+    logEv(q, "account", q.me.u, q.me.role, "restored a backup");
     res.json({ ok: 1, rev: st.commit(q.me.u) });
   });
 
@@ -372,7 +443,17 @@ export function createApi({ dir, env = {} }) {
   });
 
   // ── live changes: the browser listens here and reloads when someone else saves
-  r.get("/events", auth(), (q, res) => {
+  r.post("/events/ticket", auth(), (q, res) => {
+    const t = crypto.randomBytes(18).toString("hex");
+    tickets.set(t, { u: q.me.u, exp: Date.now() + 30000 });
+    res.json({ ticket: t });
+  });
+  r.get("/events", (q, res, next) => {
+    const t = tickets.get(String(q.query.ticket || ""));
+    tickets.delete(String(q.query.ticket || ""));
+    if (!t || t.exp < Date.now()) return fail(res, 401, "Please sign in");
+    next();
+  }, (q, res) => {
     res.set({ "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
     res.write(`data: ${JSON.stringify({ rev: st.rev })}\n\n`);
     const off = st.on((e) => res.write(`data: ${JSON.stringify(e)}\n\n`)),
@@ -407,7 +488,8 @@ export function createApi({ dir, env = {} }) {
     ["GET", "/api/public", "none", "Data for the public website"],
     ["POST", "/api/public/submit", "none", "Order / inquiry form from the public website"],
     ["PUT", "/api/public", "super · admin", "Publish the public website data"],
-    ["GET", "/api/events", "any", "Live change stream (server-sent events)"],
+    ["POST", "/api/events/ticket", "any", "One-time 30-second ticket for the live stream"],
+    ["GET", "/api/events?ticket=", "ticket", "Live change stream (server-sent events)"],
   ];
   r.get("/docs", (q, res) => res.json({ roles: { super: "everything", admin: "records, delete, publish", user: "view, add and edit records (no delete)" }, endpoints: DOCS.map(([method, path, who, what]) => ({ method, path, who, what })) }));
   r.use((q, res) => fail(res, 404, "Unknown API route"));
