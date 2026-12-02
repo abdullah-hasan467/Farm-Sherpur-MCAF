@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rev": "2026-12-01T03:59:53.248Z",
+  "rev": "2026-12-02T08:50:57.728Z",
   "tables": {
     "animals": [],
     "goats": [
@@ -1058,6 +1058,21 @@
         "delivery": "Pickup from farm",
         "address": "",
         "notes": "1 × Fresh Milk; 1 × Beef; 1 × Live Cattle (Send us Request); 1 × Live Goat (Accordingly to Weight); 1 × Organic Fertilizer (5Kg); 3 × Mutton. 10 December 2026 at 4 PM",
+        "status": "New"
+      },
+      {
+        "rid": "ORD-C3EBB0",
+        "id": "ORD-C3EBB0",
+        "date": "2026-12-02",
+        "name": "Minhaj Ibne Amin",
+        "phone": "01300659136",
+        "product": "Cart order",
+        "qty": 4,
+        "unit": "Item",
+        "amount": 230,
+        "delivery": "Pickup from farm",
+        "address": "",
+        "notes": "1 × Fresh Milk; 1 × Live Cattle (Send us Request); 1 × Live Goat (Accordingly to Weight); 1 × Organic Fertilizer (5Kg). arsherpur",
         "status": "New"
       }
     ],
